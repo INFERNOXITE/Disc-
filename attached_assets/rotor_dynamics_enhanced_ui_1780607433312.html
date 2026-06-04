@@ -1,0 +1,465 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.rd{font-family:var(--font-sans);display:flex;flex-direction:column;gap:0;padding:0}
+
+.rd-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-title{font-size:15px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:8px}
+.rd-title i{font-size:18px;color:#378ADD}
+.rd-sub{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.rd-pill{font-size:10px;font-weight:500;background:var(--color-background-info);color:var(--color-text-info);padding:3px 8px;border-radius:20px}
+
+.rd-body{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:0}
+
+.rd-main{border-right:0.5px solid var(--color-border-tertiary)}
+
+.rd-slider-zone{padding:16px 18px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-slider-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.rd-slider-header span{font-size:12px;color:var(--color-text-secondary)}
+.rd-slider-header strong{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.rd-slider-header em{font-size:12px;color:var(--color-text-secondary);font-style:normal;margin-left:2px}
+.rd-track{position:relative;padding:4px 0}
+.rd-range{width:100%}
+.rd-markers{display:flex;justify-content:space-between;margin-top:5px}
+.rd-markers span{font-size:10px;color:var(--color-text-tertiary)}
+.rd-opt-line{position:absolute;top:0;bottom:0;width:1.5px;background:#1D9E75;pointer-events:none;transform:translateX(-50%)}
+
+.rd-viz{padding:0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-viz canvas{display:block;width:100%}
+
+.rd-tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-tab{flex:1;padding:9px 6px;font-size:11px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.rd-tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+
+.rd-chart-zone{padding:14px 18px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.rd-legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--color-text-secondary)}
+.rd-legend-swatch{width:16px;height:3px;border-radius:2px}
+.rd-chart-wrap{position:relative;width:100%;height:190px}
+
+.rd-sidebar{display:flex;flex-direction:column}
+
+.rd-metric{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-metric-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.rd-metric-label i{font-size:12px}
+.rd-metric-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.rd-metric-unit{font-size:11px;color:var(--color-text-secondary);font-weight:400;margin-left:3px}
+.rd-metric-sub{font-size:10px;color:var(--color-text-tertiary);margin-top:2px}
+
+.stab-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px}
+.stab-dot{width:6px;height:6px;border-radius:50%}
+
+.rd-modes{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);flex:1}
+.rd-modes-title{font-size:10px;color:var(--color-text-secondary);margin-bottom:10px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.rd-mode-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rd-mode-row:last-child{margin-bottom:0}
+.rd-mode-bar-bg{flex:1;height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden}
+.rd-mode-bar-fill{height:100%;border-radius:2px;transition:width .3s}
+.rd-mode-label{font-size:10px;color:var(--color-text-secondary);min-width:44px}
+.rd-mode-val{font-size:10px;font-weight:500;color:var(--color-text-primary);min-width:48px;text-align:right}
+
+.rd-opt{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-opt-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.rd-opt-row{display:flex;align-items:baseline;gap:6px}
+.rd-opt-pos{font-size:18px;font-weight:500;color:#1D9E75}
+.rd-opt-rpm{font-size:11px;color:var(--color-text-secondary)}
+.rd-opt-hint{font-size:10px;color:var(--color-text-tertiary);margin-top:3px}
+
+.rd-ai{padding:14px 16px}
+.rd-ai-head{font-size:11px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.rd-ai-head i{font-size:13px;color:#7F77DD}
+.rd-ai-text{font-size:11px;color:var(--color-text-secondary);line-height:1.6;min-height:60px}
+.rd-ai-btn{margin-top:8px;font-size:11px;width:100%;text-align:center}
+.rd-thinking{display:flex;gap:3px;align-items:center;padding:4px 0}
+.rd-thinking span{width:4px;height:4px;border-radius:50%;background:var(--color-text-secondary);animation:rdpulse 1.1s ease-in-out infinite}
+.rd-thinking span:nth-child(2){animation-delay:.18s}
+.rd-thinking span:nth-child(3){animation-delay:.36s}
+@keyframes rdpulse{0%,100%{opacity:.25}50%{opacity:1}}
+
+@media(max-width:520px){
+  .rd-body{grid-template-columns:1fr}
+  .rd-main{border-right:none}
+  .rd-sidebar{border-top:0.5px solid var(--color-border-tertiary)}
+}
+</style>
+
+<div class="rd">
+  <h2 class="sr-only">Rotor Dynamics Predictive Model — interactive disc position simulator with multi-mode analysis and AI interpretation</h2>
+
+  <div class="rd-topbar">
+    <div>
+      <div class="rd-title"><i class="ti ti-propeller" aria-hidden="true"></i> Rotor dynamics predictor</div>
+      <div class="rd-sub">FEM-calibrated · Modes 2–6 · ANSYS validated</div>
+    </div>
+    <span class="rd-pill">Live model</span>
+  </div>
+
+  <div class="rd-body">
+
+    <div class="rd-main">
+
+      <div class="rd-slider-zone">
+        <div class="rd-slider-header">
+          <span>Disc position</span>
+          <div><strong id="posVal">250</strong><em>mm</em></div>
+        </div>
+        <div class="rd-track">
+          <div class="rd-opt-line" id="optLine"></div>
+          <input type="range" class="rd-range" id="discSlider" min="0" max="500" value="250" step="1">
+        </div>
+        <div class="rd-markers">
+          <span>0 mm</span>
+          <span id="optMarkerLabel" style="color:#1D9E75;font-weight:500"></span>
+          <span>500 mm</span>
+        </div>
+      </div>
+
+      <div class="rd-viz">
+        <canvas id="shaftCanvas" height="130"></canvas>
+      </div>
+
+      <div class="rd-tabs">
+        <div class="rd-tab on" data-t="freq" onclick="switchTab('freq',this)">Frequency</div>
+        <div class="rd-tab" data-t="crit" onclick="switchTab('crit',this)">Critical speed</div>
+        <div class="rd-tab" data-t="radar" onclick="switchTab('radar',this)">Mode map</div>
+      </div>
+
+      <div class="rd-chart-zone">
+        <div class="rd-legend" id="chartLegend"></div>
+        <div class="rd-chart-wrap">
+          <canvas id="mainChart" role="img" aria-label="Rotor dynamics multi-mode chart">Multi-mode frequency and critical speed predictions across disc positions.</canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="rd-sidebar">
+
+      <div class="rd-metric">
+        <div class="rd-metric-label"><i class="ti ti-wave-sine" aria-hidden="true"></i> Mode 2 frequency</div>
+        <div><span class="rd-metric-val" id="m2freq">—</span><span class="rd-metric-unit">Hz</span></div>
+        <div class="rd-metric-sub" id="m2crit"></div>
+      </div>
+
+      <div class="rd-metric">
+        <div class="rd-metric-label"><i class="ti ti-rotate-clockwise" aria-hidden="true"></i> Critical speed</div>
+        <div><span class="rd-metric-val" id="critVal">—</span><span class="rd-metric-unit">rpm</span></div>
+        <div class="rd-metric-sub" id="critDelta"></div>
+      </div>
+
+      <div class="rd-metric">
+        <div class="rd-metric-label"><i class="ti ti-shield-check" aria-hidden="true"></i> Stability</div>
+        <div id="stabBadge"></div>
+        <div class="rd-metric-sub" id="stabNote"></div>
+      </div>
+
+      <div class="rd-opt">
+        <div class="rd-opt-label"><i class="ti ti-target" aria-hidden="true" style="color:#1D9E75"></i> Optimal position</div>
+        <div class="rd-opt-row">
+          <span class="rd-opt-pos" id="optPos">—</span>
+          <span class="rd-opt-rpm" id="optRpm"></span>
+        </div>
+        <div class="rd-opt-hint" id="optDist"></div>
+      </div>
+
+      <div class="rd-modes">
+        <div class="rd-modes-title">All modes at position</div>
+        <div id="modeBars"></div>
+      </div>
+
+      <div class="rd-ai">
+        <div class="rd-ai-head"><i class="ti ti-sparkles" aria-hidden="true"></i> AI analysis</div>
+        <div class="rd-ai-text" id="aiText">Adjust the disc position to generate an analysis.</div>
+        <button class="rd-ai-btn" onclick="runAI()">Analyse this configuration ↗</button>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MODES=[
+  {label:'Mode 2',color:'#378ADD',dash:[]},
+  {label:'Mode 3',color:'#1D9E75',dash:[6,3]},
+  {label:'Mode 4',color:'#BA7517',dash:[3,3]},
+  {label:'Mode 5',color:'#D85A30',dash:[8,2,2,2]},
+  {label:'Mode 6',color:'#D4537E',dash:[4,2]},
+];
+const COEFFS=[
+  {a:-0.00346311,b:1.82013889,c:-159.58694},
+  {a:-0.00520,b:2.73,c:-240.1},
+  {a:-0.00690,b:3.64,c:-320.4},
+  {a:-0.00830,b:4.38,c:-385.0},
+  {a:-0.00950,b:5.02,c:-441.0},
+];
+const ANSYS=[{pos:175,freq:50.84},{pos:250,freq:77.71},{pos:375,freq:50.34}];
+
+const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+const tc=isDark?'#777':'#888';
+const gc=isDark?'rgba(255,255,255,.06)':'rgba(0,0,0,.06)';
+
+function modeFreq(mi,p){const c=COEFFS[mi];return c.a*p*p+c.b*p+c.c;}
+function modeCrit(mi,p){return 60*modeFreq(mi,p);}
+
+let optPos=0,optVal=-Infinity;
+for(let p=0;p<=500;p++){const v=modeCrit(0,p);if(v>optVal){optVal=v;optPos=p;}}
+
+function posPercent(p){return p/500*100;}
+
+const optLine=document.getElementById('optLine');
+optLine.style.left=posPercent(optPos)+'%';
+document.getElementById('optMarkerLabel').textContent='▲ optimal '+optPos+' mm';
+document.getElementById('optPos').textContent=optPos+' mm';
+document.getElementById('optRpm').textContent=Math.round(optVal).toLocaleString()+' rpm peak';
+
+function stabInfo(cs){
+  if(cs>4500)return{label:'Excellent',bg:'var(--color-background-success)',fg:'var(--color-text-success)',dot:'#1D9E75',note:'Well above resonance zone'};
+  if(cs>3500)return{label:'Good',bg:'var(--color-background-info)',fg:'var(--color-text-info)',dot:'#378ADD',note:'Safe operating margin'};
+  if(cs>2500)return{label:'Moderate',bg:'var(--color-background-warning)',fg:'var(--color-text-warning)',dot:'#BA7517',note:'Monitor vibration levels'};
+  return{label:'Low',bg:'var(--color-background-danger)',fg:'var(--color-text-danger)',dot:'#D85A30',note:'Resonance risk — reposition disc'};
+}
+
+function renderSidebar(pos){
+  const f2=modeFreq(0,pos);
+  const cs=modeCrit(0,pos);
+  document.getElementById('m2freq').textContent=f2.toFixed(2);
+  document.getElementById('m2crit').textContent='Critical speed: '+Math.round(cs).toLocaleString()+' rpm';
+  document.getElementById('critVal').textContent=Math.round(cs).toLocaleString();
+  const delta=Math.round(cs-optVal);
+  document.getElementById('critDelta').textContent=(delta>=0?'+':'')+delta.toLocaleString()+' rpm vs optimal';
+  const si=stabInfo(cs);
+  document.getElementById('stabBadge').innerHTML=`<span class="stab-badge" style="background:${si.bg};color:${si.fg}"><span class="stab-dot" style="background:${si.dot}"></span>${si.label}</span>`;
+  document.getElementById('stabNote').textContent=si.note;
+
+  const dist=Math.abs(pos-optPos);
+  document.getElementById('optDist').textContent=pos===optPos?'At optimal position':dist+' mm from optimal';
+
+  const maxF=modeFreq(4,optPos);
+  const bars=MODES.map((m,i)=>{
+    const f=modeFreq(i,pos);
+    const pct=Math.max(0,Math.min(100,(f/maxF)*100));
+    return `<div class="rd-mode-row">
+      <span class="rd-mode-label" style="color:${m.color}">${m.label}</span>
+      <div class="rd-mode-bar-bg"><div class="rd-mode-bar-fill" style="width:${pct.toFixed(1)}%;background:${m.color}"></div></div>
+      <span class="rd-mode-val">${f.toFixed(1)} Hz</span>
+    </div>`;
+  }).join('');
+  document.getElementById('modeBars').innerHTML=bars;
+}
+
+const shaftCvs=document.getElementById('shaftCanvas');
+const sctx=shaftCvs.getContext('2d');
+function drawShaft(pos){
+  const W=shaftCvs.offsetWidth||480;
+  shaftCvs.width=W*devicePixelRatio;
+  shaftCvs.height=130*devicePixelRatio;
+  shaftCvs.style.height='130px';
+  sctx.scale(devicePixelRatio,devicePixelRatio);
+  const H=130,cy=H/2,xL=50,xR=W-50,span=xR-xL;
+  sctx.clearRect(0,0,W,H);
+
+  const amp=14*Math.sin(Math.PI*pos/500);
+  const shaftR=7;
+
+  sctx.beginPath();
+  for(let i=0;i<=120;i++){
+    const t=i/120,x=xL+t*span,d=amp*Math.sin(Math.PI*t);
+    i===0?sctx.moveTo(x,cy-d-shaftR):sctx.lineTo(x,cy-d-shaftR);
+  }
+  for(let i=120;i>=0;i--){
+    const t=i/120,x=xL+t*span,d=amp*Math.sin(Math.PI*t);
+    sctx.lineTo(x,cy-d+shaftR);
+  }
+  sctx.closePath();
+  sctx.fillStyle=isDark?'#3a3a38':'#e8e6e0';
+  sctx.fill();
+  sctx.strokeStyle=isDark?'rgba(255,255,255,.15)':'rgba(0,0,0,.12)';
+  sctx.lineWidth=0.8;
+  sctx.stroke();
+
+  const diskX=xL+(pos/500)*span;
+  const diskW=18,diskH=40;
+  sctx.fillStyle=isDark?'#1a4a7a':'#378ADD';
+  sctx.beginPath();
+  sctx.ellipse(diskX,cy,diskW,diskH/2,0,0,Math.PI*2);
+  sctx.fill();
+  sctx.strokeStyle=isDark?'#4488cc':'#185FA5';
+  sctx.lineWidth=1;
+  sctx.stroke();
+
+  function drawBrg(bx){
+    sctx.fillStyle=isDark?'#2d3a48':'#c8d8ea';
+    sctx.strokeStyle=isDark?'rgba(255,255,255,.2)':'rgba(0,0,0,.15)';
+    sctx.lineWidth=0.8;
+    sctx.beginPath();sctx.rect(bx-8,cy-22,16,44);sctx.fill();sctx.stroke();
+    sctx.fillStyle=isDark?'#7a8a9a':'#5577aa';
+    sctx.font=`${9*1}px var(--font-sans,sans-serif)`;
+    sctx.textAlign='center';
+    sctx.fillText('BRG',bx,cy+34);
+  }
+  drawBrg(xL+14);drawBrg(xR-14);
+
+  const optX=xL+(optPos/500)*span;
+  if(Math.abs(optX-diskX)>20){
+    sctx.fillStyle='#1D9E75';
+    sctx.beginPath();sctx.moveTo(optX,cy-30);sctx.lineTo(optX-5,cy-41);sctx.lineTo(optX+5,cy-41);sctx.closePath();sctx.fill();
+    sctx.fillStyle=isDark?'#5DCAA5':'#0F6E56';
+    sctx.font=`${9}px var(--font-sans,sans-serif)`;
+    sctx.textAlign='center';
+    sctx.fillText('opt',optX,cy-45);
+  }
+
+  sctx.fillStyle=isDark?'#9fa0a8':'#555';
+  sctx.font=`${10}px var(--font-sans,sans-serif)`;
+  sctx.textAlign='center';
+  sctx.fillText(pos+' mm',diskX,cy-diskH/2-10);
+
+  sctx.fillStyle=isDark?'rgba(255,255,255,.08)':'rgba(0,0,0,.04)';
+  sctx.font=`${9}px var(--font-sans,sans-serif)`;
+  sctx.textAlign='left';
+  sctx.fillStyle=isDark?'#666':'#aaa';
+  sctx.fillText('0',xL,H-4);
+  sctx.textAlign='right';
+  sctx.fillText('500 mm',xR,H-4);
+}
+
+const POS=Array.from({length:51},(_,i)=>i*10);
+let chart=null,activeTab='freq';
+
+function makeLineDatasets(tab){
+  const ds=MODES.map((m,i)=>({
+    type:'line',
+    label:m.label,
+    data:POS.map(p=>({x:p,y:+(tab==='freq'?modeFreq(i,p):modeCrit(i,p)).toFixed(tab==='freq'?2:0)})),
+    borderColor:m.color,borderWidth:i===0?2:1.5,
+    borderDash:m.dash,backgroundColor:'transparent',
+    pointRadius:0,tension:0.4,
+  }));
+  const ansys={
+    type:'scatter',label:'ANSYS pts',
+    data:ANSYS.map(a=>({x:a.pos,y:tab==='freq'?+a.freq.toFixed(2):Math.round(a.freq*60)})),
+    borderColor:'#D85A30',backgroundColor:'#D85A30',
+    pointRadius:5,pointStyle:'triangle',
+  };
+  const cur=+document.getElementById('discSlider').value;
+  const vCur={type:'line',label:'Current',data:[{x:cur,y:0},{x:cur,y:99999}],borderColor:isDark?'rgba(255,255,255,.2)':'rgba(0,0,0,.15)',borderWidth:1,borderDash:[3,3],pointRadius:0,tension:0};
+  const vOpt={type:'line',label:'Optimal',data:[{x:optPos,y:0},{x:optPos,y:99999}],borderColor:'#1D9E75',borderWidth:1.5,borderDash:[5,3],pointRadius:0,tension:0};
+  return[...ds,ansys,vCur,vOpt];
+}
+
+function buildLegend(tab){
+  if(tab==='radar'){document.getElementById('chartLegend').innerHTML='';return;}
+  const items=MODES.map(m=>`<span class="rd-legend-item"><span class="rd-legend-swatch" style="background:${m.color}"></span>${m.label}</span>`);
+  items.push(`<span class="rd-legend-item"><span class="rd-legend-swatch" style="background:#D85A30;border-radius:50%"></span>ANSYS</span>`);
+  items.push(`<span class="rd-legend-item"><span class="rd-legend-swatch" style="background:#1D9E75"></span>Optimal</span>`);
+  document.getElementById('chartLegend').innerHTML=items.join('');
+}
+
+function buildChart(tab){
+  if(chart){chart.destroy();chart=null;}
+  const ctx=document.getElementById('mainChart');
+  const pos=+document.getElementById('discSlider').value;
+  if(tab==='radar'){
+    chart=new Chart(ctx,{
+      type:'radar',
+      data:{
+        labels:MODES.map(m=>m.label),
+        datasets:[{
+          label:'Hz at pos',
+          data:MODES.map((_,i)=>+modeFreq(i,pos).toFixed(2)),
+          borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,.12)',
+          borderWidth:1.5,pointRadius:3,pointBackgroundColor:'#378ADD',
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        scales:{r:{ticks:{color:tc,backdropColor:'transparent',font:{size:10}},grid:{color:gc},pointLabels:{color:tc,font:{size:11}}}},
+        plugins:{legend:{display:false}},
+      }
+    });
+  }else{
+    const yLabel=tab==='freq'?'Frequency (Hz)':'Critical speed (rpm)';
+    chart=new Chart(ctx,{
+      type:'scatter',
+      data:{datasets:makeLineDatasets(tab)},
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        parsing:false,
+        scales:{
+          x:{type:'linear',min:0,max:500,title:{display:true,text:'Disc position (mm)',color:tc,font:{size:10}},ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+          y:{title:{display:true,text:yLabel,color:tc,font:{size:10}},ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+        },
+        plugins:{legend:{display:false}},
+      }
+    });
+  }
+}
+
+function switchTab(t,el){
+  activeTab=t;
+  document.querySelectorAll('.rd-tab').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+  buildLegend(t);
+  buildChart(t);
+}
+
+function updateChart(pos){
+  if(!chart||activeTab==='radar')return;
+  const ds=chart.data.datasets;
+  const vCurIdx=ds.findIndex(d=>d.label==='Current');
+  if(vCurIdx>=0){ds[vCurIdx].data=[{x:pos,y:0},{x:pos,y:99999}];}
+  chart.update('none');
+}
+
+function updateRadar(pos){
+  if(!chart||activeTab!=='radar')return;
+  chart.data.datasets[0].data=MODES.map((_,i)=>+modeFreq(i,pos).toFixed(2));
+  chart.update();
+}
+
+let aiTimer=null;
+function autoAI(pos){clearTimeout(aiTimer);aiTimer=setTimeout(()=>runAI(pos),900);}
+
+async function runAI(posArg){
+  const pos=posArg!==undefined?posArg:+document.getElementById('discSlider').value;
+  const f2=modeFreq(0,pos).toFixed(2);
+  const cs=Math.round(modeCrit(0,pos));
+  const mfs=MODES.map((_,i)=>`Mode ${i+2}: ${modeFreq(i,pos).toFixed(1)} Hz`).join(', ');
+  const si=stabInfo(cs);
+  const dist=Math.abs(pos-optPos);
+  const prompt=`You are a senior rotor dynamics engineer. Give a concise 3-sentence plain-text assessment (no markdown, no bullets) of this rotor configuration:
+Disc at ${pos} mm (optimal is ${optPos} mm, ${dist} mm away). ${mfs}. Critical speed ${cs} rpm (Mode 2: ${f2} Hz). Stability: ${si.label}. Comment on resonance risk, position optimality, and one actionable recommendation.`;
+  const out=document.getElementById('aiText');
+  out.innerHTML='<div class="rd-thinking"><span></span><span></span><span></span></div>';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const d=await r.json();
+    out.textContent=d.content?.map(c=>c.text||'').join('')||'No response.';
+  }catch(e){
+    out.textContent=`At ${pos} mm the rotor achieves ${cs.toLocaleString()} rpm critical speed (Mode 2: ${f2} Hz). ${si.note}. Position is ${dist} mm from the ${optPos} mm optimum.`;
+  }
+}
+
+function update(pos){
+  document.getElementById('posVal').textContent=pos;
+  drawShaft(pos);
+  renderSidebar(pos);
+  updateChart(pos);
+  updateRadar(pos);
+}
+
+document.getElementById('discSlider').addEventListener('input',function(){
+  const p=+this.value;
+  update(p);
+  autoAI(p);
+});
+
+buildLegend('freq');
+buildChart('freq');
+update(250);
+</script>

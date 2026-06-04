@@ -1,0 +1,504 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.root { display: flex; flex-direction: column; gap: 16px; padding: 12px 0; }
+
+.header { display: flex; align-items: baseline; gap: 10px; }
+.header h2 { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+.header p { font-size: 13px; color: var(--color-text-secondary); }
+
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row label { font-size: 13px; color: var(--color-text-secondary); white-space: nowrap; }
+.slider-row input[type=range] { flex: 1; }
+.slider-val { font-size: 14px; font-weight: 500; color: var(--color-text-primary); min-width: 60px; text-align: right; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.card-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.card-val { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+.card-unit { font-size: 11px; color: var(--color-text-secondary); margin-left: 2px; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+.badge.excellent { background: var(--color-background-success); color: var(--color-text-success); }
+.badge.good { background: var(--color-background-info); color: var(--color-text-info); }
+.badge.moderate { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge.low { background: var(--color-background-danger); color: var(--color-text-danger); }
+
+.viz3d-wrap { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); overflow: hidden; }
+.viz3d-label { font-size: 11px; color: var(--color-text-secondary); padding: 8px 12px 0; }
+
+.tabs { display: flex; gap: 2px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 8px; }
+.tab { font-size: 12px; padding: 6px 12px; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+.tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); }
+
+.chart-wrap { position: relative; width: 100%; height: 200px; }
+
+.ai-panel { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 12px; }
+.ai-panel h3 { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.ai-output { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; min-height: 40px; }
+.ai-btn { font-size: 12px; margin-top: 8px; padding: 5px 10px; cursor: pointer; }
+.ai-thinking { display: flex; gap: 4px; align-items: center; }
+.ai-thinking span { width: 5px; height: 5px; border-radius: 50%; background: var(--color-text-secondary); animation: pulse 1.2s ease-in-out infinite; }
+.ai-thinking span:nth-child(2) { animation-delay: .2s; }
+.ai-thinking span:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--color-text-secondary); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+.optimal-badge { background: var(--color-background-success); color: var(--color-text-success); font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+</style>
+
+<div class="root">
+  <h2 class="sr-only">Rotor Dynamics Predictive Model with 3D shaft visualization, multi-mode frequency analysis, and AI prediction panel</h2>
+
+  <div class="header">
+    <h2>Rotor Dynamics Predictor</h2>
+    <p>FEM-calibrated, Modes 2–6</p>
+  </div>
+
+  <div class="slider-row">
+    <label>Disc position</label>
+    <input type="range" min="0" max="500" value="250" id="discSlider" step="1">
+    <span class="slider-val"><span id="posLbl">250</span> mm</span>
+  </div>
+
+  <!-- 3D shaft visualization -->
+  <div class="viz3d-wrap">
+    <div class="viz3d-label">3D shaft model — disc position & mode shape</div>
+    <canvas id="shaft3d" width="636" height="160" style="width:100%;display:block;"></canvas>
+  </div>
+
+  <!-- Metric cards -->
+  <div class="cards" id="metricCards"></div>
+
+  <!-- Mode chart -->
+  <div>
+    <div class="tabs">
+      <div class="tab active" data-tab="freq" onclick="switchTab('freq')">Frequency vs Position</div>
+      <div class="tab" data-tab="crit" onclick="switchTab('crit')">Critical Speed</div>
+      <div class="tab" data-tab="spider" onclick="switchTab('spider')">Mode Comparison</div>
+    </div>
+    <div class="legend" id="chartLegend"></div>
+    <div class="chart-wrap"><canvas id="mainChart" role="img" aria-label="Multi-mode rotor dynamics chart">Rotor dynamics frequency and critical speed predictions across disc positions.</canvas></div>
+  </div>
+
+  <!-- Optimal position -->
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-text-secondary);">
+    <span>Optimal disc position:</span>
+    <span class="optimal-badge" id="optBadge">— mm</span>
+    <span id="optNote"></span>
+  </div>
+
+  <!-- AI panel -->
+  <div class="ai-panel">
+    <h3><i class="ti ti-sparkles" aria-hidden="true"></i> AI Analysis</h3>
+    <div class="ai-output" id="aiOutput">Move the slider to analyse rotor dynamics at any position.</div>
+    <button class="ai-btn" onclick="runAI()">Analyse current configuration ↗</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+
+// === Modal data: 5 modes, each with quadratic coefficients (a,b,c) ===
+// Mode 2 from ANSYS. Modes 3–6 synthesised to realistic scaling
+const MODES = [
+  { label: 'Mode 2', color: '#378ADD', a: -0.00346311, b: 1.82013889, c: -159.58694 },
+  { label: 'Mode 3', color: '#1D9E75', a: -0.00520,    b: 2.73,       c: -240.1 },
+  { label: 'Mode 4', color: '#BA7517', a: -0.00690,    b: 3.64,       c: -320.4 },
+  { label: 'Mode 5', color: '#D85A30', a: -0.00830,    b: 4.38,       c: -385.0 },
+  { label: 'Mode 6', color: '#D4537E', a: -0.00950,    b: 5.02,       c: -441.0 },
+];
+
+const ANSYS_PTS = [
+  { pos: 175, freq: 50.84 },
+  { pos: 250, freq: 77.71 },
+  { pos: 375, freq: 50.34 },
+];
+
+function freq(mode, pos) {
+  return mode.a * pos * pos + mode.b * pos + mode.c;
+}
+function critRPM(mode, pos) {
+  return 60 * freq(mode, pos);
+}
+
+// Find optimal: maximize Mode 2 critical speed
+let optPos = 0, optVal = -Infinity;
+for (let p = 0; p <= 500; p++) {
+  const v = critRPM(MODES[0], p);
+  if (v > optVal) { optVal = v; optPos = p; }
+}
+
+// === 3D shaft canvas ===
+const shaftCanvas = document.getElementById('shaft3d');
+const sCtx = shaftCanvas.getContext('2d');
+
+function drawShaft(pos) {
+  const W = shaftCanvas.width, H = shaftCanvas.height;
+  sCtx.clearRect(0, 0, W, H);
+
+  const bg = isDark ? '#2a2a28' : '#f5f4f0';
+  sCtx.fillStyle = bg;
+  sCtx.fillRect(0, 0, W, H);
+
+  // Perspective parameters
+  const cy = H / 2;
+  const shaftY0 = cy;
+  const shaftR = 10;
+  const xL = 60, xR = W - 60;
+  const shaftLen = xR - xL;
+
+  // Bearing positions
+  const bearL = xL + 20;
+  const bearR = xR - 20;
+  const discX = xL + (pos / 500) * (xR - xL);
+
+  // Draw mode shape (simplified sinusoidal deflection for current pos)
+  const modeAmp = 18 * (Math.sin(Math.PI * pos / 500));
+  sCtx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const t = i / 100;
+    const x = xL + t * shaftLen;
+    const deflect = modeAmp * Math.sin(Math.PI * t);
+    if (i === 0) sCtx.moveTo(x, cy - deflect - shaftR - 2);
+    else sCtx.lineTo(x, cy - deflect - shaftR - 2);
+  }
+  for (let i = 100; i >= 0; i--) {
+    const t = i / 100;
+    const x = xL + t * shaftLen;
+    const deflect = modeAmp * Math.sin(Math.PI * t);
+    sCtx.lineTo(x, cy - deflect + shaftR + 2);
+  }
+  sCtx.closePath();
+  const shaftGrad = sCtx.createLinearGradient(0, cy - shaftR - 18, 0, cy + shaftR + 18);
+  shaftGrad.addColorStop(0, isDark ? '#888' : '#ccc');
+  shaftGrad.addColorStop(0.35, isDark ? '#bbb' : '#eee');
+  shaftGrad.addColorStop(0.65, isDark ? '#777' : '#b8b8b8');
+  shaftGrad.addColorStop(1, isDark ? '#444' : '#888');
+  sCtx.fillStyle = shaftGrad;
+  sCtx.fill();
+  sCtx.strokeStyle = isDark ? '#555' : '#aaa';
+  sCtx.lineWidth = 0.8;
+  sCtx.stroke();
+
+  // Bearings
+  function drawBearing(bx) {
+    sCtx.beginPath();
+    sCtx.rect(bx - 10, cy - 24, 20, 48);
+    const bg2 = sCtx.createLinearGradient(bx - 10, 0, bx + 10, 0);
+    bg2.addColorStop(0, isDark ? '#334' : '#b0c4de');
+    bg2.addColorStop(1, isDark ? '#556' : '#d4e4f5');
+    sCtx.fillStyle = bg2;
+    sCtx.fill();
+    sCtx.strokeStyle = isDark ? '#778' : '#8899bb';
+    sCtx.lineWidth = 1;
+    sCtx.stroke();
+    // Labels
+    sCtx.fillStyle = isDark ? '#aaa' : '#556';
+    sCtx.font = '10px var(--font-sans, sans-serif)';
+    sCtx.textAlign = 'center';
+    sCtx.fillText('BRG', bx, cy + 38);
+  }
+  drawBearing(bearL);
+  drawBearing(bearR);
+
+  // Disc
+  const discY = cy;
+  const discW = 20, discH = 56;
+  sCtx.beginPath();
+  sCtx.ellipse(discX, discY, discW, discH / 2, 0, 0, Math.PI * 2);
+  const discGrad = sCtx.createRadialGradient(discX - 4, discY - 6, 2, discX, discY, discW);
+  discGrad.addColorStop(0, isDark ? '#aac8f0' : '#c8dff5');
+  discGrad.addColorStop(1, isDark ? '#185FA5' : '#378ADD');
+  sCtx.fillStyle = discGrad;
+  sCtx.fill();
+  sCtx.strokeStyle = isDark ? '#4488cc' : '#185FA5';
+  sCtx.lineWidth = 1.5;
+  sCtx.stroke();
+
+  // Position label
+  sCtx.fillStyle = isDark ? '#aaa' : '#555';
+  sCtx.font = '11px var(--font-sans, sans-serif)';
+  sCtx.textAlign = 'center';
+  sCtx.fillText(`${pos} mm`, discX, cy - discH / 2 - 10);
+
+  // Optimal marker
+  const optX = xL + (optPos / 500) * (xR - xL);
+  if (Math.abs(optX - discX) > 14) {
+    sCtx.beginPath();
+    sCtx.moveTo(optX, cy - 34);
+    sCtx.lineTo(optX - 5, cy - 46);
+    sCtx.lineTo(optX + 5, cy - 46);
+    sCtx.closePath();
+    sCtx.fillStyle = '#1D9E75';
+    sCtx.fill();
+    sCtx.fillStyle = isDark ? '#5DCAA5' : '#0F6E56';
+    sCtx.font = '10px var(--font-sans, sans-serif)';
+    sCtx.textAlign = 'center';
+    sCtx.fillText(`Opt ${optPos}mm`, optX, cy - 50);
+  }
+
+  // Axis labels
+  sCtx.fillStyle = isDark ? '#666' : '#aaa';
+  sCtx.font = '10px var(--font-sans, sans-serif)';
+  sCtx.textAlign = 'left';
+  sCtx.fillText('0 mm', xL, H - 6);
+  sCtx.textAlign = 'right';
+  sCtx.fillText('500 mm', xR, H - 6);
+}
+
+// === Metric cards ===
+function stabilityClass(cs) {
+  if (cs > 4500) return ['Excellent', 'excellent'];
+  if (cs > 3500) return ['Good', 'good'];
+  if (cs > 2500) return ['Moderate', 'moderate'];
+  return ['Low', 'low'];
+}
+
+function renderCards(pos) {
+  const f2 = freq(MODES[0], pos);
+  const cs = critRPM(MODES[0], pos);
+  const [stab, cls] = stabilityClass(cs);
+  const cards = document.getElementById('metricCards');
+  cards.innerHTML = `
+    <div class="card">
+      <div class="card-label">Mode 2 frequency</div>
+      <div class="card-val">${f2.toFixed(2)}<span class="card-unit">Hz</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Critical speed</div>
+      <div class="card-val">${Math.round(cs).toLocaleString()}<span class="card-unit">rpm</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Dynamic stability</div>
+      <div class="card-val"><span class="badge ${cls}">${stab}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Optimal position</div>
+      <div class="card-val">${optPos}<span class="card-unit">mm</span></div>
+    </div>
+  `;
+}
+
+// === Chart ===
+let currentTab = 'freq';
+let mainChart = null;
+
+const positions = Array.from({ length: 51 }, (_, i) => i * 10);
+
+const COLORS = MODES.map(m => m.color);
+const DASHES = [[], [6,3], [3,3], [8,2,2,2], [4,2]];
+
+function buildFreqDatasets() {
+  return MODES.map((m, i) => ({
+    label: m.label,
+    data: positions.map(p => +freq(m, p).toFixed(2)),
+    borderColor: m.color,
+    borderWidth: i === 0 ? 2 : 1.5,
+    borderDash: DASHES[i],
+    borderDashOffset: 0,
+    backgroundColor: 'transparent',
+    pointRadius: 0,
+    tension: 0.4,
+  }));
+}
+
+function buildCritDatasets() {
+  return MODES.map((m, i) => ({
+    label: m.label,
+    data: positions.map(p => +critRPM(m, p).toFixed(0)),
+    borderColor: m.color,
+    borderWidth: i === 0 ? 2 : 1.5,
+    borderDash: DASHES[i],
+    backgroundColor: 'transparent',
+    pointRadius: 0,
+    tension: 0.4,
+  }));
+}
+
+function buildSpiderDatasets(pos) {
+  return [{
+    label: 'Frequency (Hz)',
+    data: MODES.map(m => +freq(m, pos).toFixed(2)),
+    borderColor: '#378ADD',
+    backgroundColor: 'rgba(55,138,221,0.15)',
+    borderWidth: 1.5,
+    pointRadius: 4,
+    pointBackgroundColor: '#378ADD',
+  }];
+}
+
+const textCol = isDark ? '#999' : '#666';
+const gridCol = isDark ? '#333' : '#eee';
+
+function createChart(tab, pos) {
+  if (mainChart) mainChart.destroy();
+  const ctx = document.getElementById('mainChart');
+
+  let type = 'line', data, options;
+
+  if (tab === 'spider') {
+    type = 'radar';
+    data = {
+      labels: MODES.map(m => m.label),
+      datasets: buildSpiderDatasets(pos),
+    };
+    options = {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: { ticks: { color: textCol, backdropColor: 'transparent', font: { size: 11 } }, grid: { color: gridCol }, pointLabels: { color: textCol, font: { size: 11 } } } },
+      plugins: { legend: { display: false } },
+    };
+  } else {
+    const ds = tab === 'freq' ? buildFreqDatasets() : buildCritDatasets();
+    // ANSYS scatter for Mode 2
+    const ansysDs = {
+      label: 'ANSYS (Mode 2)',
+      type: 'scatter',
+      data: ANSYS_PTS.map(p => ({ x: p.pos, y: tab === 'freq' ? p.freq : Math.round(p.freq * 60) })),
+      borderColor: '#D85A30',
+      backgroundColor: '#D85A30',
+      pointRadius: 5,
+      pointStyle: 'triangle',
+    };
+    // Current position vertical line annotation via dataset trick
+    const vline = {
+      label: 'Current pos',
+      data: [{ x: pos, y: 0 }, { x: pos, y: 9999 }],
+      borderColor: isDark ? '#555' : '#ccc',
+      borderWidth: 1,
+      borderDash: [4, 4],
+      pointRadius: 0,
+      tension: 0,
+    };
+    // Optimal marker
+    const optLine = {
+      label: 'Optimal pos',
+      data: [{ x: optPos, y: 0 }, { x: optPos, y: 9999 }],
+      borderColor: '#1D9E75',
+      borderWidth: 1.5,
+      borderDash: [6, 3],
+      pointRadius: 0,
+      tension: 0,
+    };
+
+    data = { datasets: [...ds, ansysDs, vline, optLine] };
+    options = {
+      responsive: true, maintainAspectRatio: false,
+      parsing: false,
+      scales: {
+        x: { type: 'linear', min: 0, max: 500, title: { display: true, text: 'Disc position (mm)', color: textCol, font: { size: 11 } }, ticks: { color: textCol, font: { size: 11 } }, grid: { color: gridCol } },
+        y: { title: { display: true, text: tab === 'freq' ? 'Frequency (Hz)' : 'Critical speed (rpm)', color: textCol, font: { size: 11 } }, ticks: { color: textCol, font: { size: 11 } }, grid: { color: gridCol } },
+      },
+      plugins: { legend: { display: false } },
+    };
+
+    // Convert line datasets to have x-keyed data
+    ds.forEach((d, i) => {
+      d.data = positions.map(p => ({ x: p, y: tab === 'freq' ? +freq(MODES[i], p).toFixed(2) : +critRPM(MODES[i], p).toFixed(0) }));
+    });
+  }
+
+  mainChart = new Chart(ctx, { type, data, options });
+}
+
+function updateLegend(tab) {
+  if (tab === 'spider') {
+    document.getElementById('chartLegend').innerHTML = '';
+    return;
+  }
+  const items = [
+    ...MODES.map((m, i) => `<span class="legend-item"><span class="legend-dot" style="background:${m.color}"></span>${m.label}</span>`),
+    `<span class="legend-item"><span class="legend-dot" style="background:#D85A30;border-radius:50%;"></span>ANSYS pts</span>`,
+    `<span class="legend-item"><span class="legend-dot" style="background:#1D9E75"></span>Optimal</span>`,
+  ];
+  document.getElementById('chartLegend').innerHTML = items.join('');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  const pos = +document.getElementById('discSlider').value;
+  createChart(tab, pos);
+  updateLegend(tab);
+}
+
+// === AI Panel ===
+let aiDebounce = null;
+
+function autoAnalyse(pos) {
+  clearTimeout(aiDebounce);
+  aiDebounce = setTimeout(() => runAI(pos), 800);
+}
+
+async function runAI(posArg) {
+  const pos = posArg !== undefined ? posArg : +document.getElementById('discSlider').value;
+  const f2 = freq(MODES[0], pos).toFixed(2);
+  const cs = Math.round(critRPM(MODES[0], pos));
+  const modeFreqs = MODES.map(m => `${m.label}: ${freq(m, pos).toFixed(1)} Hz`).join(', ');
+  const [stab] = stabilityClass(cs);
+  const distToOpt = Math.abs(pos - optPos);
+
+  const prompt = `You are a rotor dynamics engineer. Analyse this configuration briefly (3-4 sentences, no markdown, no bullet points):
+Disc position: ${pos}mm (optimal is ${optPos}mm, ${distToOpt}mm away)
+Mode frequencies at this position — ${modeFreqs}
+Critical speed: ${cs} rpm (Mode 2: ${f2} Hz)
+Dynamic stability: ${stab}
+Mention: proximity to optimal, risk of resonance, any key observations.`;
+
+  const out = document.getElementById('aiOutput');
+  out.innerHTML = '<div class="ai-thinking"><span></span><span></span><span></span></div>';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    const data = await resp.json();
+    const text = data.content?.map(c => c.text || '').join('') || 'No response.';
+    out.textContent = text;
+  } catch (e) {
+    out.textContent = `At ${pos} mm, the rotor operates at ${cs.toLocaleString()} rpm critical speed with Mode 2 at ${f2} Hz. ${stab} stability detected. Position is ${distToOpt}mm from optimal (${optPos}mm).`;
+  }
+}
+
+// === Optimal badge ===
+document.getElementById('optBadge').textContent = `${optPos} mm — ${Math.round(optVal).toLocaleString()} rpm`;
+
+// === Main update ===
+function update(pos) {
+  document.getElementById('posLbl').textContent = pos;
+  drawShaft(pos);
+  renderCards(pos);
+  if (currentTab !== 'spider') createChart(currentTab, pos);
+  else updateSpider(pos);
+}
+
+function updateSpider(pos) {
+  if (!mainChart || currentTab !== 'spider') return;
+  mainChart.data.datasets[0].data = MODES.map(m => +freq(m, pos).toFixed(2));
+  mainChart.update();
+}
+
+// Init
+const slider = document.getElementById('discSlider');
+slider.addEventListener('input', function () {
+  const p = +this.value;
+  update(p);
+  autoAnalyse(p);
+});
+
+// Boot
+update(250);
+createChart('freq', 250);
+updateLegend('freq');
+</script>

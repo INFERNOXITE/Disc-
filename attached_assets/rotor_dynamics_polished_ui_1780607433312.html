@@ -1,0 +1,492 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.rd{font-family:var(--font-sans);display:flex;flex-direction:column;gap:0;background:var(--color-background-tertiary);border-radius:var(--border-radius-xl);overflow:hidden;border:0.5px solid var(--color-border-secondary)}
+
+.rd-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--color-background-primary);border-bottom:1.5px solid var(--color-border-tertiary)}
+.rd-title{font-size:15px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:8px}
+.rd-title i{font-size:20px;color:#378ADD}
+.rd-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.rd-pills{display:flex;gap:6px}
+.rd-pill{font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;border:0.5px solid}
+.rd-pill-blue{background:#E6F1FB;color:#185FA5;border-color:#85B7EB}
+.rd-pill-green{background:#EAF3DE;color:#3B6D11;border-color:#97C459}
+
+.rd-body{display:grid;grid-template-columns:minmax(0,1fr) 216px;gap:1px;background:var(--color-border-tertiary)}
+
+.rd-main{display:flex;flex-direction:column;gap:1px;background:var(--color-border-tertiary)}
+.rd-sidebar{display:flex;flex-direction:column;gap:1px;background:var(--color-border-tertiary)}
+
+.rd-panel{background:var(--color-background-primary);padding:14px 16px}
+
+.rd-slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rd-slider-lbl{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em}
+.rd-pos-display{display:flex;align-items:baseline;gap:4px}
+.rd-pos-num{font-size:26px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.rd-pos-unit{font-size:12px;color:var(--color-text-secondary)}
+.rd-track{position:relative;margin:0 0 4px}
+.rd-opt-line{position:absolute;top:-4px;bottom:-4px;width:2px;background:#1D9E75;border-radius:1px;pointer-events:none;transform:translateX(-50%)}
+.rd-opt-line::before{content:'▲';position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:8px;color:#1D9E75;line-height:1}
+.rd-range{width:100%}
+.rd-tick-row{display:flex;justify-content:space-between;margin-top:3px}
+.rd-tick-row span{font-size:10px;color:var(--color-text-tertiary)}
+.rd-tick-opt{color:#1D9E75!important;font-weight:500}
+
+.rd-viz-panel{background:var(--color-background-secondary);padding:0;overflow:hidden;border-left:3px solid #378ADD}
+.rd-viz-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-viz-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);display:flex;align-items:center;gap:5px}
+.rd-viz-title i{font-size:13px}
+.rd-shaft-wrap{padding:4px 0}
+.rd-shaft-wrap canvas{display:block;width:100%}
+
+.rd-tabs{display:flex;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-tab{flex:1;padding:8px 4px;font-size:11px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;background:transparent}
+.rd-tab.on{color:#185FA5;border-bottom-color:#378ADD;background:var(--color-background-primary)}
+
+.rd-chart-panel{background:var(--color-background-primary);padding:12px 14px}
+.rd-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rd-legend-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--color-text-secondary)}
+.rd-legend-swatch{width:18px;height:3px;border-radius:2px}
+.rd-chart-wrap{position:relative;width:100%;height:186px}
+
+.rd-metric{background:var(--color-background-primary);padding:12px 14px;border-left:3px solid transparent}
+.rd-metric-freq{border-left-color:#378ADD}
+.rd-metric-crit{border-left-color:#1D9E75}
+.rd-metric-stab{border-left-color:#BA7517}
+.rd-metric-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:5px;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.05em}
+.rd-metric-label i{font-size:13px}
+.rd-metric-val{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.rd-metric-unit{font-size:11px;color:var(--color-text-secondary);font-weight:400;margin-left:3px}
+.rd-metric-sub{font-size:10px;color:var(--color-text-tertiary);margin-top:3px}
+
+.stab-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:5px 10px;border-radius:6px;border:0.5px solid}
+
+.rd-opt-panel{background:var(--color-background-primary);padding:12px 14px;border-left:3px solid #1D9E75}
+.rd-opt-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.05em}
+.rd-opt-label i{font-size:13px;color:#1D9E75}
+.rd-opt-row{display:flex;align-items:baseline;gap:6px}
+.rd-opt-val{font-size:20px;font-weight:500;color:#1D9E75}
+.rd-opt-rpm{font-size:10px;color:var(--color-text-secondary)}
+.rd-opt-dist{font-size:10px;margin-top:4px;padding:3px 7px;border-radius:4px;display:inline-block}
+.at-opt{background:#EAF3DE;color:#3B6D11;border:0.5px solid #97C459}
+.off-opt{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+
+.rd-modes-panel{background:var(--color-background-primary);padding:12px 14px}
+.rd-section-title{font-size:10px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.rd-section-title i{font-size:12px}
+.rd-mode-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.rd-mode-row:last-child{margin-bottom:0}
+.rd-mode-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rd-mode-bar-bg{flex:1;height:5px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.rd-mode-bar-fill{height:100%;border-radius:3px;transition:width .35s cubic-bezier(.4,0,.2,1)}
+.rd-mode-lbl{font-size:10px;color:var(--color-text-secondary);min-width:42px}
+.rd-mode-hz{font-size:10px;font-weight:500;color:var(--color-text-primary);min-width:50px;text-align:right}
+
+.rd-ai-panel{background:var(--color-background-primary);padding:12px 14px;border-top:2px solid #7F77DD}
+.rd-ai-head{font-size:11px;font-weight:500;color:var(--color-text-primary);display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.rd-ai-head i{font-size:14px;color:#7F77DD}
+.rd-ai-text{font-size:11px;color:var(--color-text-secondary);line-height:1.65;min-height:56px}
+.rd-ai-btn{margin-top:9px;font-size:11px;width:100%;text-align:center}
+
+.rd-thinking{display:flex;gap:3px;align-items:center;padding:6px 0}
+.rd-thinking span{width:5px;height:5px;border-radius:50%;background:var(--color-text-secondary);animation:rdp 1.1s ease-in-out infinite}
+.rd-thinking span:nth-child(2){animation-delay:.18s}
+.rd-thinking span:nth-child(3){animation-delay:.36s}
+@keyframes rdp{0%,100%{opacity:.2}50%{opacity:1}}
+
+.rd-footer{background:var(--color-background-secondary);padding:8px 18px;border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.rd-footer-note{font-size:10px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:5px}
+.rd-status-dot{width:6px;height:6px;border-radius:50%;background:#1D9E75;flex-shrink:0}
+</style>
+
+<div class="rd">
+  <h2 class="sr-only">Rotor Dynamics Predictive Model — interactive disc position simulator</h2>
+
+  <div class="rd-topbar">
+    <div>
+      <div class="rd-title"><i class="ti ti-propeller" aria-hidden="true"></i>Rotor dynamics predictor</div>
+      <div class="rd-sub">FEM-calibrated · ANSYS validated · Modes 2–6</div>
+    </div>
+    <div class="rd-pills">
+      <span class="rd-pill rd-pill-blue">Live model</span>
+      <span class="rd-pill rd-pill-green">5 modes</span>
+    </div>
+  </div>
+
+  <div class="rd-body">
+
+    <div class="rd-main">
+
+      <div class="rd-panel">
+        <div class="rd-slider-header">
+          <div>
+            <div class="rd-slider-lbl">Disc position</div>
+          </div>
+          <div class="rd-pos-display">
+            <span class="rd-pos-num" id="posVal">250</span>
+            <span class="rd-pos-unit">mm</span>
+          </div>
+        </div>
+        <div class="rd-track">
+          <div class="rd-opt-line" id="optLine"></div>
+          <input type="range" class="rd-range" id="discSlider" min="0" max="500" value="250" step="1">
+        </div>
+        <div class="rd-tick-row">
+          <span>0</span>
+          <span class="rd-tick-opt" id="optTickLabel"></span>
+          <span>500 mm</span>
+        </div>
+      </div>
+
+      <div class="rd-viz-panel">
+        <div class="rd-viz-header">
+          <div class="rd-viz-title"><i class="ti ti-3d-cube-sphere" aria-hidden="true"></i>Shaft model — mode shape & disc position</div>
+          <span id="modeShapeNote" style="font-size:10px;color:var(--color-text-tertiary)"></span>
+        </div>
+        <div class="rd-shaft-wrap">
+          <canvas id="shaftCanvas" height="124"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <div class="rd-tabs">
+          <div class="rd-tab on" data-t="freq" onclick="switchTab('freq',this)"><i class="ti ti-wave-sine" style="font-size:12px;margin-right:3px" aria-hidden="true"></i>Frequency</div>
+          <div class="rd-tab" data-t="crit" onclick="switchTab('crit',this)"><i class="ti ti-rotate-clockwise" style="font-size:12px;margin-right:3px" aria-hidden="true"></i>Critical speed</div>
+          <div class="rd-tab" data-t="radar" onclick="switchTab('radar',this)"><i class="ti ti-chart-radar" style="font-size:12px;margin-right:3px" aria-hidden="true"></i>Mode map</div>
+        </div>
+        <div class="rd-chart-panel">
+          <div class="rd-legend" id="chartLegend"></div>
+          <div class="rd-chart-wrap">
+            <canvas id="mainChart" role="img" aria-label="Multi-mode rotor dynamics chart">Multi-mode frequency and critical speed predictions across disc positions.</canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="rd-sidebar">
+
+      <div class="rd-metric rd-metric-freq">
+        <div class="rd-metric-label"><i class="ti ti-wave-sine" aria-hidden="true"></i>Mode 2 freq</div>
+        <div><span class="rd-metric-val" id="m2freq">—</span><span class="rd-metric-unit">Hz</span></div>
+        <div class="rd-metric-sub" id="m2sub"></div>
+      </div>
+
+      <div class="rd-metric rd-metric-crit">
+        <div class="rd-metric-label"><i class="ti ti-rotate-clockwise" aria-hidden="true"></i>Critical speed</div>
+        <div><span class="rd-metric-val" id="critVal">—</span><span class="rd-metric-unit">rpm</span></div>
+        <div class="rd-metric-sub" id="critSub"></div>
+      </div>
+
+      <div class="rd-metric rd-metric-stab">
+        <div class="rd-metric-label"><i class="ti ti-shield-check" aria-hidden="true"></i>Stability</div>
+        <div id="stabBadge"></div>
+        <div class="rd-metric-sub" id="stabNote"></div>
+      </div>
+
+      <div class="rd-opt-panel">
+        <div class="rd-opt-label"><i class="ti ti-target" aria-hidden="true"></i>Optimal position</div>
+        <div class="rd-opt-row">
+          <span class="rd-opt-val" id="optPosVal">—</span>
+          <span class="rd-opt-rpm" id="optRpm"></span>
+        </div>
+        <div id="optDist"></div>
+      </div>
+
+      <div class="rd-modes-panel">
+        <div class="rd-section-title"><i class="ti ti-list" aria-hidden="true"></i>All modes at position</div>
+        <div id="modeBars"></div>
+      </div>
+
+      <div class="rd-ai-panel">
+        <div class="rd-ai-head"><i class="ti ti-sparkles" aria-hidden="true"></i>AI analysis</div>
+        <div class="rd-ai-text" id="aiText">Adjust the disc position to generate a live engineering assessment.</div>
+        <button class="rd-ai-btn" onclick="runAI()">Analyse this configuration ↗</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="rd-footer">
+    <div class="rd-footer-note"><div class="rd-status-dot"></div>Quadratic FEM fit · ANSYS pts at 175, 250, 375 mm</div>
+    <div class="rd-footer-note" id="footerPos"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MODES=[
+  {label:'Mode 2',color:'#378ADD',dash:[]},
+  {label:'Mode 3',color:'#1D9E75',dash:[6,3]},
+  {label:'Mode 4',color:'#BA7517',dash:[3,3]},
+  {label:'Mode 5',color:'#D85A30',dash:[8,2,2,2]},
+  {label:'Mode 6',color:'#D4537E',dash:[4,2]},
+];
+const COEFFS=[
+  {a:-0.00346311,b:1.82013889,c:-159.58694},
+  {a:-0.00520,b:2.73,c:-240.1},
+  {a:-0.00690,b:3.64,c:-320.4},
+  {a:-0.00830,b:4.38,c:-385.0},
+  {a:-0.00950,b:5.02,c:-441.0},
+];
+const ANSYS=[{pos:175,freq:50.84},{pos:250,freq:77.71},{pos:375,freq:50.34}];
+const isDark=matchMedia('(prefers-color-scheme:dark)').matches;
+const tc=isDark?'#666':'#999';
+const gc=isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';
+
+function mF(i,p){const c=COEFFS[i];return c.a*p*p+c.b*p+c.c;}
+function mC(i,p){return 60*mF(i,p);}
+
+let optPos=0,optVal=-Infinity;
+for(let p=0;p<=500;p++){const v=mC(0,p);if(v>optVal){optVal=v;optPos=p;}}
+
+document.getElementById('optLine').style.left=(optPos/500*100)+'%';
+document.getElementById('optTickLabel').textContent='▲ opt '+optPos;
+document.getElementById('optPosVal').textContent=optPos+' mm';
+document.getElementById('optRpm').textContent=Math.round(optVal).toLocaleString()+' rpm';
+
+function stabInfo(cs){
+  if(cs>4500)return{label:'Excellent',bg:'#EAF3DE',fg:'#3B6D11',bdr:'#97C459',dot:'#1D9E75',note:'Well above resonance zone'};
+  if(cs>3500)return{label:'Good',bg:'#E6F1FB',fg:'#185FA5',bdr:'#85B7EB',dot:'#378ADD',note:'Safe operating margin'};
+  if(cs>2500)return{label:'Moderate',bg:'#FAEEDA',fg:'#854F0B',bdr:'#EF9F27',dot:'#BA7517',note:'Monitor vibration closely'};
+  return{label:'Low',bg:'#FCEBEB',fg:'#A32D2D',bdr:'#F09595',dot:'#E24B4A',note:'Resonance risk — reposition'};
+}
+
+function renderSidebar(pos){
+  const f2=mF(0,pos),cs=mC(0,pos);
+  document.getElementById('m2freq').textContent=f2.toFixed(2);
+  document.getElementById('m2sub').textContent='↑ '+(mF(1,pos)-f2).toFixed(1)+' Hz to Mode 3';
+  document.getElementById('critVal').textContent=Math.round(cs).toLocaleString();
+  const delta=Math.round(cs-optVal);
+  document.getElementById('critSub').textContent=(delta>=0?'+':'')+delta.toLocaleString()+' rpm vs peak';
+  const si=stabInfo(cs);
+  document.getElementById('stabBadge').innerHTML=`<span class="stab-badge" style="background:${si.bg};color:${si.fg};border-color:${si.bdr}"><span style="width:7px;height:7px;border-radius:50%;background:${si.dot};flex-shrink:0"></span>${si.label}</span>`;
+  document.getElementById('stabNote').textContent=si.note;
+  const dist=Math.abs(pos-optPos);
+  const distEl=document.getElementById('optDist');
+  if(pos===optPos){
+    distEl.innerHTML='<span class="rd-opt-dist at-opt"><i class="ti ti-check" style="font-size:10px;margin-right:2px"></i>At optimal</span>';
+  }else{
+    distEl.innerHTML=`<span class="rd-opt-dist off-opt">${dist} mm from optimal</span>`;
+  }
+  const maxF=mF(4,optPos);
+  document.getElementById('modeBars').innerHTML=MODES.map((m,i)=>{
+    const f=mF(i,pos),pct=Math.max(4,Math.min(100,(f/maxF)*100));
+    return `<div class="rd-mode-row">
+      <span class="rd-mode-dot" style="background:${m.color}"></span>
+      <span class="rd-mode-lbl" style="color:${m.color}">${m.label}</span>
+      <div class="rd-mode-bar-bg"><div class="rd-mode-bar-fill" style="width:${pct.toFixed(1)}%;background:${m.color}"></div></div>
+      <span class="rd-mode-hz">${f.toFixed(1)} Hz</span>
+    </div>`;
+  }).join('');
+  document.getElementById('footerPos').textContent='Mode 2: '+f2.toFixed(2)+' Hz · '+Math.round(cs).toLocaleString()+' rpm';
+  document.getElementById('modeShapeNote').textContent='Deflection amp: '+(14*Math.sin(Math.PI*pos/500)).toFixed(1)+' µm';
+}
+
+const shaftCvs=document.getElementById('shaftCanvas');
+const sctx=shaftCvs.getContext('2d');
+
+function drawShaft(pos){
+  const W=shaftCvs.parentElement.clientWidth||450;
+  const dpr=devicePixelRatio||1;
+  const H=124;
+  shaftCvs.width=W*dpr;shaftCvs.height=H*dpr;
+  shaftCvs.style.width=W+'px';shaftCvs.style.height=H+'px';
+  sctx.setTransform(dpr,0,0,dpr,0,0);
+
+  const cy=H/2,xL=52,xR=W-52,span=xR-xL;
+  const amp=14*Math.sin(Math.PI*pos/500);
+  const sR=7;
+
+  sctx.clearRect(0,0,W,H);
+
+  sctx.fillStyle=isDark?'rgba(55,138,221,.04)':'rgba(55,138,221,.03)';
+  sctx.fillRect(0,0,W,H);
+
+  for(let g=1;g<=4;g++){
+    const gx=xL+g*(span/5);
+    sctx.beginPath();sctx.moveTo(gx,12);sctx.lineTo(gx,H-12);
+    sctx.strokeStyle=isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.04)';
+    sctx.lineWidth=0.5;sctx.stroke();
+  }
+
+  sctx.beginPath();
+  for(let i=0;i<=120;i++){
+    const t=i/120,x=xL+t*span,d=amp*Math.sin(Math.PI*t);
+    i===0?sctx.moveTo(x,cy-d-sR):sctx.lineTo(x,cy-d-sR);
+  }
+  for(let i=120;i>=0;i--){
+    const t=i/120,x=xL+t*span,d=amp*Math.sin(Math.PI*t);
+    sctx.lineTo(x,cy-d+sR);
+  }
+  sctx.closePath();
+  sctx.fillStyle=isDark?'#3c3c3a':'#dddbd4';
+  sctx.fill();
+  sctx.strokeStyle=isDark?'rgba(255,255,255,.18)':'rgba(0,0,0,.14)';
+  sctx.lineWidth=1;sctx.stroke();
+
+  sctx.beginPath();
+  for(let i=0;i<=120;i++){
+    const t=i/120,x=xL+t*span,d=amp*Math.sin(Math.PI*t);
+    i===0?sctx.moveTo(x,cy-d-sR+2):sctx.lineTo(x,cy-d-sR+2);
+  }
+  sctx.strokeStyle=isDark?'rgba(255,255,255,.1)':'rgba(255,255,255,.6)';
+  sctx.lineWidth=1.5;sctx.stroke();
+
+  function drawBrg(bx){
+    const bh=40,bw=14;
+    sctx.fillStyle=isDark?'#2a3a4a':'#bacede';
+    sctx.beginPath();sctx.roundRect(bx-bw/2,cy-bh/2,bw,bh,3);sctx.fill();
+    sctx.strokeStyle=isDark?'rgba(255,255,255,.15)':'rgba(0,0,0,.12)';
+    sctx.lineWidth=0.8;sctx.stroke();
+    sctx.fillStyle=isDark?'rgba(255,255,255,.08)':'rgba(255,255,255,.5)';
+    sctx.beginPath();sctx.roundRect(bx-bw/2+2,cy-bh/2+2,bw-4,bh/2-2,2);sctx.fill();
+    sctx.fillStyle=isDark?'#6a8aaa':'#5577aa';
+    sctx.font=`bold ${9}px var(--font-sans,sans-serif)`;
+    sctx.textAlign='center';sctx.fillText('BRG',bx,cy+bh/2+11);
+  }
+  drawBrg(xL+10);drawBrg(xR-10);
+
+  const dx=xL+(pos/500)*span;
+  const dw=16,dh=38;
+  sctx.fillStyle=isDark?'#1a4878':'#2977c9';
+  sctx.beginPath();sctx.ellipse(dx,cy,dw,dh/2,0,0,Math.PI*2);sctx.fill();
+  sctx.strokeStyle=isDark?'#4488bb':'#1060b0';
+  sctx.lineWidth=1.2;sctx.stroke();
+  sctx.fillStyle=isDark?'rgba(255,255,255,.12)':'rgba(255,255,255,.3)';
+  sctx.beginPath();sctx.ellipse(dx-3,cy-6,dw*0.5,dh*0.22,0,0,Math.PI*2);sctx.fill();
+
+  sctx.fillStyle=isDark?'#aaa':'#444';
+  sctx.font=`${10}px var(--font-sans,sans-serif)`;
+  sctx.textAlign='center';
+  sctx.fillText(pos+' mm',dx,cy-dh/2-9);
+
+  const optX=xL+(optPos/500)*span;
+  if(Math.abs(optX-dx)>18){
+    sctx.fillStyle='#1D9E75';
+    sctx.beginPath();sctx.moveTo(optX,cy-28);sctx.lineTo(optX-5,cy-38);sctx.lineTo(optX+5,cy-38);sctx.closePath();sctx.fill();
+    sctx.strokeStyle=isDark?'#0F6E56':'#0F6E56';sctx.lineWidth=0.5;sctx.stroke();
+    sctx.fillStyle=isDark?'#5DCAA5':'#0F6E56';
+    sctx.font=`${9}px var(--font-sans,sans-serif)`;
+    sctx.textAlign='center';sctx.fillText('opt',optX,cy-42);
+  }
+
+  sctx.fillStyle=isDark?'rgba(255,255,255,.2)':'rgba(0,0,0,.15)';
+  sctx.font=`${9}px var(--font-sans,sans-serif)`;
+  sctx.textAlign='left';sctx.fillText('0',xL,H-4);
+  sctx.textAlign='right';sctx.fillText('500 mm',xR,H-4);
+}
+
+const POS=Array.from({length:51},(_,i)=>i*10);
+let chart=null,activeTab='freq';
+
+function buildChart(tab){
+  if(chart){chart.destroy();chart=null;}
+  const ctx=document.getElementById('mainChart');
+  const pos=+document.getElementById('discSlider').value;
+  if(tab==='radar'){
+    chart=new Chart(ctx,{
+      type:'radar',
+      data:{labels:MODES.map(m=>m.label),datasets:[{
+        label:'Hz',data:MODES.map((_,i)=>+mF(i,pos).toFixed(2)),
+        borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,.1)',
+        borderWidth:1.5,pointRadius:4,pointBackgroundColor:'#378ADD',
+        pointBorderColor:isDark?'#1a1a18':'#fff',pointBorderWidth:1.5,
+      }]},
+      options:{responsive:true,maintainAspectRatio:false,
+        scales:{r:{ticks:{color:tc,backdropColor:'transparent',font:{size:10}},grid:{color:gc},pointLabels:{color:tc,font:{size:11}}}},
+        plugins:{legend:{display:false}}}
+    });
+    return;
+  }
+  const ds=MODES.map((m,i)=>({
+    type:'line',label:m.label,
+    data:POS.map(p=>({x:p,y:+(tab==='freq'?mF(i,p):mC(i,p)).toFixed(tab==='freq'?2:0)})),
+    borderColor:m.color,borderWidth:i===0?2:1.5,
+    borderDash:m.dash,backgroundColor:'transparent',
+    pointRadius:0,tension:0.4,
+  }));
+  const sc={
+    type:'scatter',label:'ANSYS pts',
+    data:ANSYS.map(a=>({x:a.pos,y:tab==='freq'?+a.freq.toFixed(2):Math.round(a.freq*60)})),
+    borderColor:'#D85A30',backgroundColor:'#D85A30',pointRadius:5,pointStyle:'triangle',
+  };
+  const vc={type:'line',label:'Current',data:[{x:pos,y:0},{x:pos,y:99999}],borderColor:isDark?'rgba(255,255,255,.18)':'rgba(0,0,0,.12)',borderWidth:1,borderDash:[3,3],pointRadius:0,tension:0};
+  const vo={type:'line',label:'Optimal',data:[{x:optPos,y:0},{x:optPos,y:99999}],borderColor:'#1D9E75',borderWidth:1.5,borderDash:[5,3],pointRadius:0,tension:0};
+  chart=new Chart(ctx,{
+    type:'scatter',
+    data:{datasets:[...ds,sc,vc,vo]},
+    options:{responsive:true,maintainAspectRatio:false,parsing:false,
+      scales:{
+        x:{type:'linear',min:0,max:500,title:{display:true,text:'Disc position (mm)',color:tc,font:{size:10}},ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+        y:{title:{display:true,text:tab==='freq'?'Frequency (Hz)':'Critical speed (rpm)',color:tc,font:{size:10}},ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+      },
+      plugins:{legend:{display:false}}}
+  });
+}
+
+function updateChartLine(pos){
+  if(!chart||activeTab==='radar')return;
+  const ds=chart.data.datasets;
+  const ci=ds.findIndex(d=>d.label==='Current');
+  if(ci>=0){ds[ci].data=[{x:pos,y:0},{x:pos,y:99999}];chart.update('none');}
+}
+
+function updateRadar(pos){
+  if(!chart||activeTab!=='radar')return;
+  chart.data.datasets[0].data=MODES.map((_,i)=>+mF(i,pos).toFixed(2));
+  chart.update();
+}
+
+function buildLegend(tab){
+  if(tab==='radar'){document.getElementById('chartLegend').innerHTML='';return;}
+  const items=MODES.map(m=>`<span class="rd-legend-item"><span class="rd-legend-swatch" style="background:${m.color}"></span>${m.label}</span>`);
+  items.push('<span class="rd-legend-item"><span class="rd-legend-swatch" style="background:#D85A30;border-radius:50%"></span>ANSYS pts</span>');
+  items.push('<span class="rd-legend-item"><span class="rd-legend-swatch" style="background:#1D9E75"></span>Optimal</span>');
+  document.getElementById('chartLegend').innerHTML=items.join('');
+}
+
+function switchTab(t,el){
+  activeTab=t;
+  document.querySelectorAll('.rd-tab').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on');
+  buildLegend(t);buildChart(t);
+}
+
+let aiTimer=null;
+function autoAI(pos){clearTimeout(aiTimer);aiTimer=setTimeout(()=>runAI(pos),900);}
+
+async function runAI(posArg){
+  const pos=posArg!==undefined?posArg:+document.getElementById('discSlider').value;
+  const f2=mF(0,pos).toFixed(2),cs=Math.round(mC(0,pos));
+  const mfs=MODES.map((_,i)=>`Mode ${i+2}: ${mF(i,pos).toFixed(1)} Hz`).join(', ');
+  const si=stabInfo(cs),dist=Math.abs(pos-optPos);
+  const prompt=`You are a senior rotor dynamics engineer. Write a concise 3-sentence plain-text assessment (no markdown, no bullets):
+Disc at ${pos}mm (optimal ${optPos}mm, ${dist}mm away). ${mfs}. Critical speed ${cs}rpm (Mode 2: ${f2}Hz). Stability: ${si.label}. Comment on resonance risk, optimality, and one recommendation.`;
+  const out=document.getElementById('aiText');
+  out.innerHTML='<div class="rd-thinking"><span></span><span></span><span></span></div>';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    out.textContent=d.content?.map(c=>c.text||'').join('')||'No response.';
+  }catch(e){
+    out.textContent=`At ${pos}mm the rotor achieves ${cs.toLocaleString()}rpm critical speed (Mode 2: ${f2}Hz). ${si.note}. Position is ${dist}mm from the ${optPos}mm optimum — ${pos===optPos?'already at peak':'adjust to improve stability'}.`;
+  }
+}
+
+function update(pos){
+  document.getElementById('posVal').textContent=pos;
+  drawShaft(pos);
+  renderSidebar(pos);
+  updateChartLine(pos);
+  updateRadar(pos);
+}
+
+document.getElementById('discSlider').addEventListener('input',function(){
+  const p=+this.value;update(p);autoAI(p);
+});
+
+buildLegend('freq');buildChart('freq');update(250);
+window.addEventListener('resize',()=>drawShaft(+document.getElementById('discSlider').value));
+</script>

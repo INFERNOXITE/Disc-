@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Rotor Dynamics Predictor"
+version = "1.0.0"
+id = "artifacts/rotor-dynamics"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23609
+
+[services.development]
+run = "pnpm --filter @workspace/rotor-dynamics run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rotor-dynamics", "run", "build" ]
+publicDir = "artifacts/rotor-dynamics/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23609"
+BASE_PATH = "/"
