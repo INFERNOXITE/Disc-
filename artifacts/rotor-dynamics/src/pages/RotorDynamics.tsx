@@ -97,8 +97,8 @@ export default function RotorDynamics() {
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border"
-              style={{ background: "rgba(55,138,221,0.08)", borderColor: "rgba(55,138,221,0.25)", color: "#185FA5" }}>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#378ADD]" />
+              style={{ background: "rgba(248,168,33,0.1)", borderColor: "rgba(248,168,33,0.3)", color: "#d97706" }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#F8A821" }} />
               Live model
             </span>
             <span className="hidden sm:inline-flex items-center text-[11px] font-medium px-2.5 py-1 rounded-full border"
@@ -253,11 +253,11 @@ export default function RotorDynamics() {
           {/* Mode 2 freq */}
           <motion.div
             className="bg-card border border-border rounded-xl p-4 shadow-sm"
-            style={{ borderLeftWidth: 3, borderLeftColor: "#378ADD" }}
+            style={{ borderLeftWidth: 3, borderLeftColor: "#F8A821" }}
             layout
           >
             <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-              <Activity size={12} style={{ color: "#378ADD" }} />
+              <Activity size={12} style={{ color: "#F8A821" }} />
               Mode 2 Frequency
             </div>
             <div className="flex items-baseline gap-1">
@@ -386,7 +386,7 @@ export default function RotorDynamics() {
 
           {/* AI Panel */}
           <div className="bg-card border border-border rounded-xl p-4 shadow-sm"
-            style={{ borderTopWidth: 2, borderTopColor: "#7F77DD" }}>
+            style={{ borderTopWidth: 2, borderTopColor: "#F8A821" }}>
             <AIPanel pos={pos} />
           </div>
 

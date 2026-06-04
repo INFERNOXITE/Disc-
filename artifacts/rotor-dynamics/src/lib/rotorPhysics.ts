@@ -1,9 +1,9 @@
 export const MODES = [
-  { label: 'Mode 2', color: '#378ADD', dash: [] as number[] },
+  { label: 'Mode 2', color: '#F8A821', dash: [] as number[] },
   { label: 'Mode 3', color: '#1D9E75', dash: [6, 3] },
-  { label: 'Mode 4', color: '#BA7517', dash: [3, 3] },
-  { label: 'Mode 5', color: '#D85A30', dash: [8, 2, 2, 2] },
-  { label: 'Mode 6', color: '#D4537E', dash: [4, 2] },
+  { label: 'Mode 4', color: '#E0643A', dash: [3, 3] },
+  { label: 'Mode 5', color: '#A78BFA', dash: [8, 2, 2, 2] },
+  { label: 'Mode 6', color: '#38BDF8', dash: [4, 2] },
 ] as const;
 
 export const COEFFS = [

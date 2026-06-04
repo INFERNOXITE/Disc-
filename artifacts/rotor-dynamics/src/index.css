@@ -35,63 +35,65 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ── LIGHT MODE — warm ivory × deep amber ── */
 :root {
-  --background: 210 20% 98%;
-  --foreground: 215 25% 15%;
-  --border: 215 20% 88%;
-  --input: 215 20% 88%;
-  --ring: 213 72% 55%;
+  --background: 40 28% 96%;
+  --foreground: 225 45% 14%;
+  --border: 38 22% 86%;
+  --input: 38 22% 86%;
+  --ring: 38 88% 48%;
   --card: 0 0% 100%;
-  --card-foreground: 215 25% 15%;
-  --muted: 210 20% 94%;
-  --muted-foreground: 215 16% 47%;
-  --primary: 213 72% 55%;
+  --card-foreground: 225 45% 14%;
+  --muted: 40 18% 92%;
+  --muted-foreground: 225 16% 46%;
+  --primary: 38 88% 46%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 160 60% 37%;
+  --secondary: 160 58% 36%;
   --secondary-foreground: 0 0% 100%;
-  --accent: 210 20% 94%;
-  --accent-foreground: 215 25% 15%;
-  --destructive: 17 70% 50%;
+  --accent: 40 18% 92%;
+  --accent-foreground: 225 45% 14%;
+  --destructive: 0 70% 52%;
   --destructive-foreground: 0 0% 100%;
-  --sidebar: 210 20% 96%;
-  --sidebar-foreground: 215 25% 15%;
-  --sidebar-border: 215 20% 88%;
+  --sidebar: 40 24% 94%;
+  --sidebar-foreground: 225 45% 14%;
+  --sidebar-border: 38 22% 86%;
   --popover: 0 0% 100%;
-  --popover-foreground: 215 25% 15%;
+  --popover-foreground: 225 45% 14%;
 
   --app-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --app-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   --elevate-1: rgba(0,0,0,.03);
   --elevate-2: rgba(0,0,0,.07);
 }
 
+/* ── DARK MODE — deep navy × amber gold ── */
 .dark {
-  --background: 220 18% 10%;
-  --foreground: 215 20% 88%;
-  --border: 220 14% 20%;
-  --input: 220 14% 20%;
-  --ring: 213 72% 55%;
-  --card: 220 18% 13%;
-  --card-foreground: 215 20% 88%;
-  --muted: 220 14% 16%;
-  --muted-foreground: 215 14% 55%;
-  --primary: 213 72% 58%;
-  --primary-foreground: 220 18% 10%;
+  --background: 225 42% 7%;
+  --foreground: 38 20% 90%;
+  --border: 225 28% 17%;
+  --input: 225 28% 17%;
+  --ring: 38 88% 56%;
+  --card: 225 38% 10%;
+  --card-foreground: 38 20% 90%;
+  --muted: 225 30% 14%;
+  --muted-foreground: 225 14% 52%;
+  --primary: 38 92% 56%;
+  --primary-foreground: 225 42% 8%;
   --secondary: 160 55% 42%;
-  --secondary-foreground: 220 18% 10%;
-  --accent: 220 14% 18%;
-  --accent-foreground: 215 20% 88%;
-  --destructive: 17 65% 52%;
+  --secondary-foreground: 225 42% 8%;
+  --accent: 225 30% 14%;
+  --accent-foreground: 38 20% 90%;
+  --destructive: 0 68% 56%;
   --destructive-foreground: 0 0% 100%;
-  --sidebar: 220 18% 12%;
-  --sidebar-foreground: 215 20% 88%;
-  --sidebar-border: 220 14% 20%;
-  --popover: 220 18% 13%;
-  --popover-foreground: 215 20% 88%;
+  --sidebar: 225 38% 9%;
+  --sidebar-foreground: 38 20% 90%;
+  --sidebar-border: 225 28% 17%;
+  --popover: 225 38% 10%;
+  --popover-foreground: 38 20% 90%;
 
-  --elevate-1: rgba(255,255,255,.04);
-  --elevate-2: rgba(255,255,255,.09);
+  --elevate-1: rgba(255,255,255,.03);
+  --elevate-2: rgba(255,255,255,.07);
 }
 
 @layer base {
@@ -99,7 +101,7 @@
   body { @apply font-sans antialiased bg-background text-foreground; }
 }
 
-/* Custom slider styling */
+/* ── Custom slider ── */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -111,52 +113,47 @@ input[type="range"] {
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: hsl(var(--primary));
   cursor: pointer;
-  border: 2px solid hsl(var(--card));
-  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
-  transition: transform 0.1s, box-shadow 0.1s;
+  border: 2.5px solid hsl(var(--card));
+  box-shadow: 0 2px 8px rgba(248,168,33,0.35);
+  transition: transform 0.12s, box-shadow 0.12s;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-  box-shadow: 0 2px 8px rgba(55,138,221,0.4);
+  transform: scale(1.18);
+  box-shadow: 0 3px 14px rgba(248,168,33,0.55);
 }
 input[type="range"]::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: hsl(var(--primary));
   cursor: pointer;
-  border: 2px solid hsl(var(--card));
-  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  border: 2.5px solid hsl(var(--card));
+  box-shadow: 0 2px 8px rgba(248,168,33,0.35);
 }
 
-/* Thinking animation */
+/* ── Thinking dots ── */
 @keyframes thinking-pulse {
-  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  0%, 100% { opacity: 0.2; transform: scale(0.75); }
   50% { opacity: 1; transform: scale(1); }
 }
 
-/* Tab underline animation */
-.tab-active-indicator {
-  transition: left 0.2s cubic-bezier(0.4, 0, 0.2, 1), width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+/* ── Card shimmer on hover ── */
+.card-hover {
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.card-hover:hover {
+  box-shadow: 0 4px 24px rgba(248,168,33,0.08);
+  border-color: rgba(248,168,33,0.25);
 }
 
-/* Mode bar animation */
-.mode-bar-fill {
-  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Smooth value transitions */
-.metric-val {
-  transition: all 0.2s ease;
-}
-
-/* Glow effect on optimal */
-.optimal-glow {
-  box-shadow: 0 0 12px rgba(29,158,117,0.3);
+/* ── Glow pulse on metric update ── */
+@keyframes metric-glow {
+  0% { text-shadow: 0 0 0px hsl(var(--primary)); }
+  50% { text-shadow: 0 0 16px hsl(var(--primary) / 0.6); }
+  100% { text-shadow: 0 0 0px hsl(var(--primary)); }
 }

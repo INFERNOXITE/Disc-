@@ -46,8 +46,8 @@ export function AIPanel({ pos }: AIPanelProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(127,119,221,0.15)" }}>
-          <Sparkles size={14} style={{ color: "#7F77DD" }} />
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(248,168,33,0.12)" }}>
+          <Sparkles size={14} style={{ color: "#F8A821" }} />
         </div>
         <span className="text-[13px] font-semibold text-foreground">AI Analysis</span>
         {state === "done" && lastPos !== null && (
@@ -89,15 +89,15 @@ export function AIPanel({ pos }: AIPanelProps) {
         disabled={state === "thinking"}
         className="flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-lg text-[12px] font-medium transition-all duration-150 border disabled:opacity-50 disabled:cursor-not-allowed"
         style={{
-          background: "rgba(127,119,221,0.08)",
-          borderColor: "rgba(127,119,221,0.25)",
-          color: "#7F77DD",
+          background: "rgba(248,168,33,0.08)",
+          borderColor: "rgba(248,168,33,0.28)",
+          color: "#d97706",
         }}
         onMouseEnter={e => {
-          (e.currentTarget as HTMLButtonElement).style.background = "rgba(127,119,221,0.15)";
+          (e.currentTarget as HTMLButtonElement).style.background = "rgba(248,168,33,0.15)";
         }}
         onMouseLeave={e => {
-          (e.currentTarget as HTMLButtonElement).style.background = "rgba(127,119,221,0.08)";
+          (e.currentTarget as HTMLButtonElement).style.background = "rgba(248,168,33,0.08)";
         }}
       >
         Analyse this configuration

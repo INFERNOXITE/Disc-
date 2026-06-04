@@ -91,10 +91,10 @@ export function ModeChart({ tab, pos, isDark }: ModeChartProps) {
           <Radar
             name={`At ${pos}mm`}
             dataKey="current"
-            stroke="#378ADD"
-            fill="rgba(55,138,221,0.15)"
+            stroke="#F8A821"
+            fill="rgba(248,168,33,0.15)"
             strokeWidth={2}
-            dot={{ fill: "#378ADD", r: 3 }}
+            dot={{ fill: "#F8A821", r: 3 }}
           />
           <Legend
             wrapperStyle={{ fontSize: 11, color: textColor }}
@@ -103,8 +103,8 @@ export function ModeChart({ tab, pos, isDark }: ModeChartProps) {
           />
           <Tooltip
             contentStyle={{
-              background: isDark ? "hsl(220 18% 13%)" : "#fff",
-              border: isDark ? "1px solid hsl(220 14% 20%)" : "1px solid #e5e7eb",
+              background: isDark ? "hsl(225 38% 10%)" : "#fff",
+              border: isDark ? "1px solid hsl(225 28% 17%)" : "1px solid #e8dcc8",
               borderRadius: 8,
               fontSize: 11,
             }}
@@ -196,7 +196,7 @@ export function ChartLegend({ tab }: LegendProps) {
         </span>
       ))}
       <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-        <span className="w-2 h-2 rounded-full inline-block bg-[#D85A30]" />
+        <span className="w-2 h-2 rounded-full inline-block bg-[#E0643A]" />
         ANSYS pts
       </span>
       <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
