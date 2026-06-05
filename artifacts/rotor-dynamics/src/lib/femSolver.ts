@@ -344,11 +344,22 @@ export function computeFemResult(shaft: ShaftParams, discs: DiscConfig[]): FemRe
     });
   }
 
-  // ── Optimal position (maximise first critical speed) ──────────────────────
-  let optPos = 0, optCrit = 0;
+  // ── Optimal position ──────────────────────────────────────────────────────
+  // Score = Mode1_CS × sin²(πx/L).
+  // sin²(πx/L) is the Mode-1 modal-shape squared: 0 at bearings, 1 at centre.
+  // Multiplying by CS penalises bearing-adjacent positions (where disc barely
+  // participates in Mode 1) and rewards the mid-shaft region where the disc is
+  // structurally balanced — giving the optimal near the shaft centre.
+  let optPos = L_mm / 2, optScore = -Infinity, optCrit = 0;
   for (const pt of sweep) {
-    const cs = pt.critSpeeds[0] ?? 0;
-    if (cs > optCrit) { optCrit = cs; optPos = pt.positionMm; }
+    const frac   = pt.positionMm / L_mm;
+    const weight = Math.sin(Math.PI * frac) ** 2;
+    const score  = (pt.critSpeeds[0] ?? 0) * weight;
+    if (score > optScore) {
+      optScore = score;
+      optPos   = pt.positionMm;
+      optCrit  = pt.critSpeeds[0] ?? 0;
+    }
   }
 
   return {

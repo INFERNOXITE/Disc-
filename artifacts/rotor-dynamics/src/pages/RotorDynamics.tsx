@@ -325,7 +325,7 @@ export default function RotorDynamics() {
               <span className="text-[13px] text-muted-foreground">rpm</span>
             </div>
             <div className="text-[10px] text-muted-foreground mt-1.5">
-              {deltaRPM >= 0 ? "+" : ""}{deltaRPM.toLocaleString()} rpm vs peak
+              {deltaRPM >= 0 ? "+" : ""}{deltaRPM.toLocaleString()} rpm vs optimal
             </div>
           </motion.div>
 
