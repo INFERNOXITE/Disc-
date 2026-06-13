@@ -304,6 +304,36 @@ function solveSystem(K: number[][], M: number[][]): { freqsHz: number[]; shapes:
   return { freqsHz, shapes };
 }
 
+// ── Fast FEM evaluation (no sweep) — used by the optimizer ───────────────────
+
+export interface FastFemResult {
+  naturalFrequenciesHz: number[];
+  criticalSpeedsRpm: number[];
+  modeShapes: number[][];
+}
+
+export function computeFemFast(shaft: ShaftParams, discs: DiscConfig[]): FastFemResult {
+  const N = Math.max(2, Math.round(shaft.nElements));
+  const nNodes = N + 1;
+  const { K, M, freeDofs } = assembleSystem(shaft, discs);
+  const { freqsHz, shapes } = solveSystem(K, M);
+
+  const modeShapes: number[][] = shapes.map(shape => {
+    const nodal = new Array(nNodes).fill(0);
+    freeDofs.forEach((dof, idx) => {
+      if (dof % 2 === 0) nodal[dof / 2] = shape[idx];
+    });
+    const maxAbs = Math.max(...nodal.map(Math.abs), 1e-12);
+    return nodal.map(v => v / maxAbs);
+  });
+
+  return {
+    naturalFrequenciesHz: freqsHz,
+    criticalSpeedsRpm: freqsHz.map(f => f * 60),
+    modeShapes,
+  };
+}
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 export function computeFemResult(shaft: ShaftParams, discs: DiscConfig[]): FemResult {

@@ -1,0 +1,324 @@
+==================================================
+15. FULL SHAFT OPTIMIZATION ENGINE
+==================================
+
+Remove the current concept of:
+
+* Pre-Optimization
+* Post-Optimization
+
+Instead implement a single intelligent optimization engine.
+
+The user should only define:
+
+* Shaft Length
+* Shaft Diameter
+* Shaft Material
+* Number of Discs
+* Disc Dimensions
+* Disc Material
+* Operating Speed Range
+
+The software must automatically determine:
+
+* Optimal Disc Positions
+* Optimal Disc Spacing
+* Dynamic Stability
+* Best Critical Speed Separation
+
+The objective is not merely to place discs at fixed percentages.
+
+The optimization should solve for the entire shaft system.
+
+==================================================
+OPTIMIZATION OBJECTIVES
+=======================
+
+Maximize:
+
+* First Critical Speed
+* Modal Separation
+* Stability Margin
+* Operating Safety Factor
+
+Minimize:
+
+* Maximum Shaft Deflection
+* Unbalance Response
+* Dynamic Stress
+* Bearing Load
+
+Subject to:
+
+* Shaft Geometry
+* Material Properties
+* Disc Masses
+* Disc Inertia
+
+==================================================
+OPTIMIZATION ALGORITHM
+======================
+
+Create:
+
+shaftOptimization.ts
+
+Use:
+
+1. FEM Solver
+
+2. Modal Analysis
+
+3. Critical Speed Analysis
+
+4. Gradient-Based Search
+
+5. Genetic Algorithm Style Search (Optional)
+
+For each iteration:
+
+1. Generate disc positions
+2. Assemble FEM matrices
+3. Solve eigenvalue problem
+4. Compute natural frequencies
+5. Compute critical speeds
+6. Evaluate objective function
+
+Objective Function:
+
+Score =
+
+* Critical Speed Weight
+* Modal Separation Weight
+* Stability Weight
+
+- Deflection Penalty
+- Unbalance Penalty
+
+Return the highest-scoring configuration.
+
+==================================================
+MULTI-DISC OPTIMIZATION
+=======================
+
+For:
+
+1 Disc
+
+Find optimal location automatically.
+
+For:
+
+2 Discs
+
+Determine both positions simultaneously.
+
+Example:
+
+Disc 1 = x1
+
+Disc 2 = x2
+
+where:
+
+0 < x1 < x2 < Shaft Length
+
+Do not use fixed spacing.
+
+Let the optimizer determine the best locations.
+
+Repeat for:
+
+3 to 10 discs.
+
+The optimizer should automatically search for the best arrangement.
+
+==================================================
+OPTIMIZATION RESULTS PANEL
+==========================
+
+Display:
+
+Optimal Disc Configuration
+
+Disc 1 Position
+
+Disc 2 Position
+
+Disc 3 Position
+
+...
+
+Critical Speed
+
+Natural Frequencies
+
+Stability Index
+
+Optimization Score
+
+Engineering Recommendation
+
+==================================================
+16. ADVANCED 3D ROTOR ANIMATION
+===============================
+
+Upgrade the 3D model using:
+
+Three.js
+React Three Fiber
+
+or existing rendering framework.
+
+==================================================
+STATIC MODEL
+============
+
+Display:
+
+* Shaft
+* Bearings
+* Discs
+* Supports
+
+with accurate scaling.
+
+==================================================
+ANIMATED ROTOR DYNAMICS
+=======================
+
+Create real-time animation showing:
+
+1. Shaft Rotation
+
+2. Disc Rotation
+
+3. Whirling Motion
+
+4. Bending Mode Shapes
+
+5. Critical Speed Behaviour
+
+==================================================
+ANIMATION CONTROLS
+==================
+
+Add controls:
+
+Play
+
+Pause
+
+Reset
+
+Speed Slider
+
+RPM Slider
+
+Mode Shape Selector
+
+==================================================
+MODE SHAPE VISUALIZATION
+========================
+
+Allow user to visualize:
+
+Mode 1
+
+Mode 2
+
+Mode 3
+
+Mode 4
+
+Animate deformation using eigenvectors.
+
+Display amplified deformation while preserving true modal shape.
+
+==================================================
+CRITICAL SPEED VISUALIZATION
+============================
+
+When RPM approaches critical speed:
+
+Show increasing vibration amplitude.
+
+At resonance:
+
+Show maximum whirl response.
+
+Beyond critical speed:
+
+Show stabilized response.
+
+==================================================
+CAMPBELL DIAGRAM INTEGRATION
+============================
+
+Allow clicking a Campbell Diagram point.
+
+When selected:
+
+Automatically animate the corresponding mode shape.
+
+Highlight resonance location.
+
+==================================================
+REAL-TIME DEFORMATION ANIMATION
+===============================
+
+Use FEM node displacements.
+
+Interpolate between nodes.
+
+Generate smooth shaft bending animation.
+
+The shaft should visually deform rather than remain rigid.
+
+==================================================
+DISC MOTION VISUALIZATION
+=========================
+
+Each disc should:
+
+Rotate around shaft axis.
+
+Move with shaft deformation.
+
+Follow mode shape displacement.
+
+Display gyroscopic effects when applicable.
+
+==================================================
+ENGINEERING DISPLAY OVERLAY
+===========================
+
+Show live values:
+
+RPM
+
+Critical Speed
+
+Frequency
+
+Maximum Deflection
+
+Whirl Amplitude
+
+Stability Index
+
+Disc Positions
+
+==================================================
+AI ENGINEERING INSIGHTS
+=======================
+
+After optimization provide:
+
+* Why each disc position was selected.
+* Which mode governed the design.
+* Stability improvements achieved.
+* Critical speed separation achieved.
+* Recommended operating RPM range.
+
+Generate explanations using engineering terminology suitable for academic and industrial rotor dynamics analysis.
