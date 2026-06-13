@@ -1,0 +1,306 @@
+# Rotor Dynamics Interface – Full Upgrade Prompt
+
+Analyze the entire monorepo and make all necessary changes so the application runs successfully in Replit, VS Code, and local environments using pnpm workspaces.
+
+## First Priority: Fix Project Execution
+
+1. Inspect the entire workspace structure.
+2. Resolve all dependency, workspace, Vite, TypeScript, and build issues.
+3. Ensure the following commands run without errors:
+
+```bash
+pnpm install
+pnpm --filter @workspace/api-server run dev
+pnpm --filter @workspace/rotor-dynamics run dev
+```
+
+4. Fix any missing imports, package references, tsconfig issues, Vite configuration issues, path alias problems, environment variable issues, or workspace linking errors.
+
+5. Create a single startup command:
+
+```bash
+pnpm run dev
+```
+
+which launches both:
+
+* API Server
+* Rotor Dynamics Frontend
+
+simultaneously.
+
+6. Generate/update:
+
+* package.json scripts
+* .replit
+* replit.nix (if needed)
+* README instructions
+
+so the project runs with one click in Replit.
+
+---
+
+# Rotor Dynamics Functional Upgrade
+
+Convert the current single-disc rotor model into a fully configurable multi-disc rotor system.
+
+## Shaft Inputs
+
+Add user inputs for:
+
+### Shaft Length
+
+* mm
+* m
+
+### Shaft Diameter
+
+* mm
+* m
+
+### Material Selection
+
+Provide dropdown with:
+
+* Steel
+* Stainless Steel
+* Aluminum
+* Titanium
+* Cast Iron
+* Brass
+
+Each material should automatically populate:
+
+* Density
+* Young's Modulus
+* Shear Modulus
+* Poisson Ratio
+
+Allow custom material properties.
+
+---
+
+# Disc Configuration
+
+Replace the current single-position slider with a dynamic disc management system.
+
+Add:
+
+### Number of Discs
+
+User can select:
+
+1 to 20 discs
+
+### For each disc
+
+Inputs:
+
+* Disc Diameter
+* Disc Thickness
+* Disc Mass
+* Disc Position Along Shaft
+
+Display all discs visually on the shaft.
+
+---
+
+# Automatic Optimal Disc Placement
+
+Create an optimization engine.
+
+Given:
+
+* Shaft length
+* Shaft diameter
+* Material
+* Number of discs
+* Disc masses
+
+Calculate optimal disc positions that:
+
+1. Maximize first critical speed
+2. Minimize vibration amplitude
+3. Minimize shaft deflection
+4. Maximize stability margin
+5. Reduce unbalance response
+
+Use beam/FEM based calculations.
+
+Display:
+
+### Recommended Disc Positions
+
+Example:
+
+Disc 1 : 120 mm
+Disc 2 : 280 mm
+Disc 3 : 420 mm
+
+### Spacing Table
+
+| Disc | Position | Distance to Next Disc |
+| ---- | -------- | --------------------- |
+
+### Optimization Score
+
+0–100
+
+### Stability Rating
+
+* Poor
+* Fair
+* Good
+* Excellent
+
+---
+
+# Advanced Rotor Calculations
+
+Update physics model to include:
+
+### Shaft Mass
+
+Calculated from:
+
+* Length
+* Diameter
+* Material density
+
+### Polar Mass Moment of Inertia
+
+### Area Moment of Inertia
+
+### Natural Frequencies
+
+Modes:
+
+* Mode 1
+* Mode 2
+* Mode 3
+* Mode 4
+* Mode 5
+
+### Critical Speeds
+
+### Campbell Diagram Data
+
+### Whirl Analysis
+
+* Forward whirl
+* Backward whirl
+
+### Static Deflection
+
+### Dynamic Response
+
+### Bearing Reaction Forces
+
+---
+
+# Visualization Upgrade
+
+Improve shaft visualization.
+
+Display:
+
+* Bearings
+* Shaft
+* Multiple discs
+* Disc labels
+* Disc dimensions
+
+Add:
+
+### 2D Rotor Layout
+
+### FEM Node Visualization
+
+### Mode Shape Animation
+
+### Deflection Animation
+
+### Critical Speed Animation
+
+### Disc Position Animation
+
+---
+
+# Prediction Engine
+
+Create AI-assisted prediction system.
+
+Given current configuration:
+
+Predict:
+
+* Nearby nodal displacement values
+* Continuous shaft deformation curve
+* Unmeasured node vibration amplitudes
+* Future critical speed trends
+
+Generate up to:
+
+500 nodal points
+
+with interpolation between FEM nodes.
+
+Display interactive prediction graphs.
+
+---
+
+# Export Features
+
+Add export buttons:
+
+* PDF Report
+* CSV
+* Excel
+* JSON
+
+Include:
+
+* Shaft dimensions
+* Material properties
+* Disc properties
+* Optimal positions
+* Frequencies
+* Critical speeds
+* Stability results
+
+---
+
+# UI Improvements
+
+Modern engineering dashboard.
+
+Sections:
+
+1. Shaft Configuration
+2. Material Selection
+3. Disc Management
+4. Optimization Results
+5. Rotor Visualization
+6. Frequency Analysis
+7. Critical Speed Analysis
+8. AI Prediction
+9. Report Generation
+
+Use responsive design.
+
+---
+
+# Deliverables
+
+After implementation:
+
+1. Fix all build errors.
+2. Ensure project compiles successfully.
+3. Update TypeScript types.
+4. Update APIs if needed.
+5. Provide comments in all new physics functions.
+6. Create reusable rotor optimization module.
+7. Create reusable material database module.
+8. Create reusable multi-disc FEM module.
+9. Document every major modification in README.
+10. Verify the project runs correctly in Replit with a single Run button.

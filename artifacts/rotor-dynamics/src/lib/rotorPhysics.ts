@@ -29,13 +29,18 @@ export const MODES = [
   { label: 'Mode 5', color: '#38BDF8', dash: [4, 2] },
 ] as const;
 
-// Disc accent colours for multi-disc rendering
+// Disc accent colours for multi-disc rendering (up to 10 discs)
 export const DISC_COLORS = [
   '#F8A821', // amber
   '#38BDF8', // sky
   '#A78BFA', // violet
   '#E0643A', // orange
   '#1D9E75', // emerald
+  '#EC4899', // pink
+  '#84CC16', // lime
+  '#F97316', // orange-500
+  '#14B8A6', // teal
+  '#6366F1', // indigo
 ] as const;
 
 // ── Defaults ──────────────────────────────────────────────────────────────────

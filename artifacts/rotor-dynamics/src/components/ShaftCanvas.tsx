@@ -1,6 +1,6 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import type { ShaftParams, DiscConfig, FemResult } from "@/lib/rotorPhysics";
-import { DISC_COLORS } from "@/lib/rotorPhysics";
+import { DISC_COLORS, discMassKg } from "@/lib/rotorPhysics";
 
 interface ShaftCanvasProps {
   shaft: ShaftParams;
@@ -9,9 +9,47 @@ interface ShaftCanvasProps {
   isDark: boolean;
 }
 
+interface TooltipState {
+  disc: DiscConfig;
+  x: number;
+  y: number;
+}
+
+// Compute disc canvas geometry from props (mirrors the useEffect drawing math)
+function discGeometry(
+  disc: DiscConfig,
+  shaft: ShaftParams,
+  shape: number[],
+  W: number,
+) {
+  const xL = 72, xR = W - 72, span = xR - xL;
+  const H = 200, cy = H / 2 - 2, AMP = 20;
+  const nNodes = shape.length;
+
+  const shapeAtFrac = (frac: number) => {
+    if (nNodes <= 1) return 0;
+    const t = frac * (nNodes - 1);
+    const i = Math.min(Math.floor(t), nNodes - 2);
+    return (shape[i] ?? 0) * (1 - (t - i)) + (shape[i + 1] ?? 0) * (t - i);
+  };
+
+  const shaftDScale = Math.max(0.4, Math.min(1.6, shaft.diameterMm / 40));
+  const frac = Math.max(0, Math.min(1, disc.positionFrac));
+  const discX = xL + frac * span;
+  const discCy = cy - AMP * shapeAtFrac(frac);
+  const discVisualScale = Math.max(0.5, Math.min(2.5, (disc.diameterMm / 300) * shaftDScale));
+  const dW = Math.max(10, Math.min(20, 14 * shaftDScale));
+  const dH = Math.max(30, Math.min(72, 50 * discVisualScale));
+
+  return { discX, discCy, dW, dH };
+}
+
 export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
+  // ── Canvas drawing ─────────────────────────────────────────────────────────
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -27,11 +65,9 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // ── Background ────────────────────────────────────────
     ctx.fillStyle = isDark ? "#0c0f1c" : "#f5f0e8";
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle grid
     const xL = 72, xR = W - 72;
     const span = xR - xL;
     const cy = H / 2 - 2;
@@ -45,16 +81,13 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       ctx.stroke();
     }
 
-    // ── Mode shape amplitude ──────────────────────────────
-    // Use first mode shape from FEM; normalised to [−1, 1] at nodes
     const shape = femResult.modeShapes[0] ?? [];
     const nNodes = shape.length;
-    const AMP = 20; // max pixel amplitude
+    const AMP = 20;
 
-    // Map FEM node to canvas x-coordinate
     const nodeX = (i: number) => xL + (i / Math.max(nNodes - 1, 1)) * span;
+    void nodeX;
 
-    // Interpolate mode shape between nodes using the node values
     const shapeAtFrac = (frac: number): number => {
       if (nNodes <= 1) return 0;
       const t = frac * (nNodes - 1);
@@ -63,11 +96,12 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       return (shape[i] ?? 0) * (1 - alpha) + (shape[i + 1] ?? 0) * alpha;
     };
 
-    // ── Shaft drop shadow ─────────────────────────────────
-    ctx.save();
-    ctx.beginPath();
     const shaftR = Math.max(4, Math.min(14, 4 + (shaft.diameterMm / 500) * 10));
     const steps = 120;
+
+    // Shaft drop shadow
+    ctx.save();
+    ctx.beginPath();
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const x = xL + t * span;
@@ -88,7 +122,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     ctx.filter = "none";
     ctx.restore();
 
-    // ── Build shaft path + clip ───────────────────────────
     const buildShaftPath = () => {
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
@@ -111,7 +144,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     ctx.save();
     ctx.clip();
 
-    // 3D cylindrical gradient
     const shaftGrad = ctx.createLinearGradient(0, cy - shaftR - 2, 0, cy + shaftR + 2);
     if (isDark) {
       shaftGrad.addColorStop(0,    "#1a1a1a");
@@ -134,8 +166,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     }
     ctx.fillStyle = shaftGrad;
     ctx.fillRect(xL, cy - shaftR - 2, span, (shaftR + 2) * 2);
-
-    // Warm amber tint
     if (isDark) {
       const warm = ctx.createLinearGradient(0, cy - shaftR, 0, cy);
       warm.addColorStop(0, "rgba(248,168,33,0)");
@@ -150,7 +180,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     ctx.lineWidth = 0.8;
     ctx.stroke();
 
-    // Top specular glint
     ctx.beginPath();
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
@@ -163,7 +192,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // ── Deflected centre-line (amber dashed) ──────────────
     ctx.beginPath();
     ctx.setLineDash([6, 4]);
     for (let i = 0; i <= steps; i++) {
@@ -178,7 +206,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Undisplaced reference
     ctx.beginPath();
     ctx.setLineDash([2, 5]);
     ctx.moveTo(xL, cy);
@@ -188,7 +215,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // ── Bearings ──────────────────────────────────────────
     const drawBearing = (bx: number) => {
       const bW = 18, bH = 60, hW = 26, hH = 72;
       const hg = ctx.createLinearGradient(bx - hW / 2, 0, bx + hW / 2, 0);
@@ -220,7 +246,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       ctx.lineWidth = 0.5;
       ctx.stroke();
 
-      // Bolt holes
       [-1, 1].forEach(side => {
         ctx.beginPath();
         ctx.arc(bx, cy + side * (hH / 2 - 9), 2.5, 0, Math.PI * 2);
@@ -239,8 +264,7 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
     drawBearing(xL + 8);
     drawBearing(xR - 8);
 
-    // ── Discs ─────────────────────────────────────────────
-    // Scale disc display size relative to shaft diameter
+    // ── Discs ─────────────────────────────────────────────────────────────────
     const discScale = Math.max(0.4, Math.min(1.6, shaft.diameterMm / 40));
 
     discs.forEach((disc, di) => {
@@ -249,8 +273,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       const discX = xL + frac * span;
       const d_shape = AMP * shapeAtFrac(frac);
       const discCy = cy - d_shape;
-
-      // Scale disc visual size by its diameter relative to shaft (capped)
       const discVisualScale = Math.max(0.5, Math.min(2.5, (disc.diameterMm / 300) * discScale));
       const dW = Math.max(10, Math.min(20, 14 * discScale));
       const dH = Math.max(30, Math.min(72, 50 * discVisualScale));
@@ -292,17 +314,14 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       // Front face
       ctx.beginPath();
       ctx.ellipse(discX, discCy, dW, dH, 0, 0, Math.PI * 2);
-      // Tint front face with disc color
       const faceG = ctx.createLinearGradient(discX - dW, discCy - dH, discX + dW, discCy + dH);
-      // Convert disc color to slightly lighter/darker for gradient
-      faceG.addColorStop(0,    isDark ? "#3a4a62" : "#aabbcc");
-      faceG.addColorStop(0.3,  isDark ? "#5a7090" : "#ccdde8");
-      faceG.addColorStop(0.7,  isDark ? "#4a5e7a" : "#b8ccdc");
-      faceG.addColorStop(1,    isDark ? "#242e40" : "#8899aa");
+      faceG.addColorStop(0,   isDark ? "#3a4a62" : "#aabbcc");
+      faceG.addColorStop(0.3, isDark ? "#5a7090" : "#ccdde8");
+      faceG.addColorStop(0.7, isDark ? "#4a5e7a" : "#b8ccdc");
+      faceG.addColorStop(1,   isDark ? "#242e40" : "#8899aa");
       ctx.fillStyle = faceG;
       ctx.fill();
 
-      // Concentric rings
       [0.85, 0.65, 0.45, 0.28].forEach((r, ri) => {
         ctx.beginPath();
         ctx.ellipse(discX, discCy, dW * r, dH * r, 0, 0, Math.PI * 2);
@@ -311,7 +330,6 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
         ctx.stroke();
       });
 
-      // Hub
       ctx.beginPath();
       ctx.ellipse(discX, discCy, dW * 0.2, dH * 0.2, 0, 0, Math.PI * 2);
       const hubG = ctx.createRadialGradient(discX - 1, discCy - 2, 1, discX, discCy, dW * 0.2);
@@ -320,27 +338,24 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       ctx.fillStyle = hubG;
       ctx.fill();
 
-      // Specular
       ctx.beginPath();
       ctx.ellipse(discX - 3, discCy - dH * 0.3, dW * 0.45, dH * 0.22, -0.3, 0, Math.PI * 2);
       ctx.fillStyle = isDark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.35)";
       ctx.fill();
 
-      // Disc outline + color accent ring
       ctx.beginPath();
       ctx.ellipse(discX, discCy, dW, dH, 0, 0, Math.PI * 2);
       ctx.strokeStyle = isDark ? "#5a7090" : "#6688aa";
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Colour accent ring
       ctx.beginPath();
       ctx.ellipse(discX, discCy, dW + 2.5, dH + 2.5, 0, 0, Math.PI * 2);
       ctx.strokeStyle = discColor + (isDark ? "55" : "40");
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Label pill above disc
+      // Label pill
       const labelY = discCy - dH - 14;
       ctx.beginPath();
       ctx.moveTo(discX, discCy - dH - 2);
@@ -361,18 +376,17 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       ctx.strokeStyle = discColor + "66";
       ctx.lineWidth = 0.7;
       ctx.stroke();
-      ctx.fillStyle = isDark ? discColor : discColor;
+      ctx.fillStyle = discColor;
       ctx.textAlign = "center";
       ctx.fillText(lbl, discX, ly + 9);
 
-      // Position mm label
       ctx.font = `9px system-ui, sans-serif`;
       ctx.fillStyle = isDark ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.45)";
       ctx.textAlign = "center";
       ctx.fillText(`${(disc.positionFrac * shaft.lengthMm).toFixed(0)} mm`, discX, ly - 3);
     });
 
-    // ── Optimal position marker ───────────────────────────
+    // ── Optimal position marker ───────────────────────────────────────────────
     const optFrac = femResult.optimalPositionMm / shaft.lengthMm;
     const optX = xL + optFrac * span;
     const nearAny = discs.some(d => Math.abs((d.positionFrac - optFrac) * span) < 24);
@@ -398,30 +412,104 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       ctx.fillText("OPT", optX, cy - 47);
     }
 
-    // ── Axis + info labels ────────────────────────────────
     ctx.font = `8px system-ui, sans-serif`;
     ctx.fillStyle = isDark ? "rgba(248,168,33,0.4)" : "rgba(186,117,23,0.5)";
     ctx.textAlign = "left";
     ctx.fillText("FEM mode shape", xL + 4, 14);
-
-    const maxDefl = Math.max(...femResult.modeShapes[0]?.map(Math.abs) ?? [0], 0);
     ctx.fillStyle = isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.28)";
     ctx.textAlign = "right";
     ctx.fillText(`deflection: normalised`, xR - 4, 14);
-
     ctx.fillStyle = isDark ? "#3a4a5e" : "#9aacbc";
     ctx.textAlign = "left";
     ctx.fillText(`0 mm`, xL, H - 8);
     ctx.textAlign = "right";
     ctx.fillText(`${shaft.lengthMm} mm`, xR, H - 8);
-
   }, [shaft, discs, femResult, isDark]);
 
+  // ── Hover tooltip hit testing ──────────────────────────────────────────────
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const W = rect.width;
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const shape = femResult.modeShapes[0] ?? [];
+
+    for (const disc of discs) {
+      const { discX, discCy, dW, dH } = discGeometry(disc, shaft, shape, W);
+      const dx = (mx - discX) / (dW + 6);
+      const dy = (my - discCy) / (dH + 6);
+      if (dx * dx + dy * dy <= 1) {
+        setTooltip({ disc, x: mx, y: my });
+        return;
+      }
+    }
+    setTooltip(null);
+  }, [shaft, discs, femResult]);
+
+  const handleMouseLeave = useCallback(() => setTooltip(null), []);
+
   return (
-    <canvas
-      ref={canvasRef}
-      aria-label="Shaft model with FEM mode shape"
-      style={{ display: "block", width: "100%" }}
-    />
+    <div
+      ref={containerRef}
+      className="relative"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      <canvas
+        ref={canvasRef}
+        aria-label="Shaft model with FEM mode shape"
+        style={{ display: "block", width: "100%" }}
+      />
+
+      {/* ── Hover tooltip ─────────────────────────────────────────────────── */}
+      {tooltip && (() => {
+        const mass = discMassKg(tooltip.disc);
+        const positionMm = (tooltip.disc.positionFrac * shaft.lengthMm).toFixed(0);
+        const rect = containerRef.current?.getBoundingClientRect();
+        const W = rect?.width ?? 700;
+        const tipX = tooltip.x > W / 2 ? tooltip.x - 150 : tooltip.x + 14;
+        const tipY = Math.max(4, tooltip.y - 30);
+        return (
+          <div
+            className="pointer-events-none absolute z-20 rounded-lg border shadow-lg px-3 py-2 text-[11px] leading-relaxed w-36"
+            style={{
+              left: tipX,
+              top: tipY,
+              background: "hsl(var(--card))",
+              borderColor: tooltip.disc.color ?? "#F8A821",
+              borderWidth: 1.5,
+            }}
+          >
+            <div className="font-semibold mb-1 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full" style={{ background: tooltip.disc.color ?? "#F8A821" }} />
+              {tooltip.disc.label}
+            </div>
+            <div className="flex flex-col gap-0.5 text-muted-foreground">
+              <div className="flex justify-between">
+                <span>Position</span>
+                <span className="font-mono text-foreground">{positionMm} mm</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Diameter</span>
+                <span className="font-mono text-foreground">{tooltip.disc.diameterMm} mm</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Thickness</span>
+                <span className="font-mono text-foreground">{tooltip.disc.thicknessMm} mm</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Mass</span>
+                <span className="font-mono text-foreground">{mass.toFixed(2)} kg</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Density</span>
+                <span className="font-mono text-foreground">{tooltip.disc.materialRho_kgm3} kg/m³</span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
   );
 }

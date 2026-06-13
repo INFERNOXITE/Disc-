@@ -1,0 +1,384 @@
+You are an expert Rotor Dynamics, FEM, React, TypeScript, and Mechanical Engineering developer.
+
+I have a rotor dynamics simulation project built using:
+
+* React + TypeScript + Vite
+* PNPM Workspace
+* FEM-based rotor dynamics solver
+* Main files:
+
+  * artifacts/rotor-dynamics/src/lib/femSolver.ts
+  * artifacts/rotor-dynamics/src/lib/rotorPhysics.ts
+  * artifacts/rotor-dynamics/src/components/*
+  * artifacts/rotor-dynamics/src/pages/RotorDynamics.tsx
+
+Your task is to completely analyse the codebase and implement the following upgrades.
+
+==================================================
+
+1. FIX AND RUN THE COMPLETE PROJECT
+   ==================================================
+
+* Inspect all packages and dependencies.
+* Fix any TypeScript errors.
+* Fix build issues.
+* Fix Vite startup issues.
+* Fix pnpm workspace issues.
+* Ensure:
+
+pnpm install
+pnpm run build
+pnpm --filter @workspace/api-server run dev
+pnpm --filter @workspace/rotor-dynamics run dev
+
+all work without errors.
+
+Generate a summary of all fixes made.
+
+==================================================
+2. ADD ADVANCED SHAFT CONFIGURATION
+===================================
+
+Currently shaft properties are mostly fixed.
+
+Create a Shaft Configuration Panel containing:
+
+A. Shaft Length
+
+* User editable
+* Range:
+  100 mm to 3000 mm
+
+B. Shaft Diameter
+
+* User editable
+* Range:
+  5 mm to 500 mm
+
+C. Shaft Material
+
+Dropdown:
+
+* Steel
+* Stainless Steel
+* Aluminium
+* Titanium
+* Cast Iron
+* Custom
+
+When a material is selected automatically populate:
+
+Young's Modulus (E)
+Density (ρ)
+
+Allow manual override when "Custom" is selected.
+
+==================================================
+3. MULTIPLE DISC SUPPORT
+========================
+
+Upgrade the current single-disc model.
+
+Allow:
+
+1 Disc
+2 Discs
+3 Discs
+4 Discs
+5 Discs
+6 Discs
+7 Discs
+8 Discs
+9 Discs
+10 Discs
+
+Each disc must contain:
+
+* Disc Name
+* Disc Diameter
+* Disc Thickness
+* Disc Material
+* Disc Mass
+* Disc Position
+
+Add:
+
+* Add Disc
+
+- Remove Disc
+
+buttons.
+
+==================================================
+4. AUTOMATIC DISC MASS CALCULATION
+==================================
+
+For every disc calculate:
+
+Volume = π × (D²/4) × Thickness
+
+Mass = Volume × Density
+
+Convert units correctly.
+
+Allow:
+
+□ Auto Calculate Mass
+
+When enabled:
+
+Mass updates automatically.
+
+When disabled:
+
+User enters mass manually.
+
+==================================================
+5. OPTIMAL DISC POSITIONING ALGORITHM
+=====================================
+
+Create a new engineering module:
+
+optimalDiscPlacement.ts
+
+Purpose:
+
+Given:
+
+* Shaft Length
+* Shaft Diameter
+* Shaft Material
+* Number of Discs
+* Disc Masses
+
+Compute the optimal spacing of all discs.
+
+Objective:
+
+Maximise:
+
+* First Critical Speed
+* Dynamic Stability
+* Modal Separation
+
+Minimise:
+
+* Deflection
+* Unbalance Sensitivity
+
+Use engineering logic:
+
+1 Disc:
+Position ≈ 0.5L
+
+2 Discs:
+≈ 0.25L and 0.75L
+
+3 Discs:
+≈ 0.211L, 0.5L, 0.789L
+
+4 Discs:
+≈ 0.15L, 0.38L, 0.62L, 0.85L
+
+For higher numbers:
+
+Use optimisation routine based on:
+
+* FEM mode shapes
+* Dynamic stiffness matrix
+* Modal energy distribution
+
+Implement automatic optimisation.
+
+==================================================
+6. AUTO-OPTIMIZE BUTTON
+=======================
+
+Create:
+
+[ Optimize Disc Positions ]
+
+Button.
+
+When pressed:
+
+* Run optimisation
+* Update all disc positions
+* Recalculate FEM
+* Recalculate critical speeds
+* Recalculate mode shapes
+
+Display:
+
+Current Critical Speed
+
+Optimized Critical Speed
+
+Improvement %
+
+==================================================
+7. FEM UPGRADE
+==============
+
+Modify FEM solver to support:
+
+Variable shaft dimensions.
+
+Variable shaft materials.
+
+Multiple concentrated disc masses.
+
+Disc inertia effects.
+
+Dynamic stiffness matrix updates.
+
+Recalculate:
+
+* Natural Frequencies
+* Critical Speeds
+* Mode Shapes
+* Campbell Diagram Data
+
+for every configuration.
+
+==================================================
+8. SHAFT VISUALIZATION UPGRADE
+==============================
+
+Update ShaftCanvas.tsx.
+
+Display:
+
+* Actual shaft length scaling
+* Actual shaft diameter scaling
+* Multiple discs
+* Disc labels
+* Disc dimensions
+
+Add:
+
+Hover Tooltip
+
+showing:
+
+Disc Name
+Mass
+Diameter
+Thickness
+Position
+
+==================================================
+9. AI ANALYSIS PANEL UPGRADE
+============================
+
+Update AI analysis to understand:
+
+* Shaft geometry
+* Shaft material
+* Number of discs
+* Disc spacing
+* FEM frequencies
+* Critical speeds
+
+Generate engineering recommendations:
+
+* Better disc spacing
+* Safer operating RPM
+* Stability assessment
+* Resonance warnings
+
+==================================================
+10. RESULTS DASHBOARD
+=====================
+
+Create dashboard cards:
+
+A.
+First Natural Frequency
+
+B.
+First Critical Speed
+
+C.
+Maximum Shaft Deflection
+
+D.
+Stability Index
+
+E.
+Disc Placement Efficiency
+
+F.
+Modal Separation Index
+
+==================================================
+11. EXPORT FEATURES
+===================
+
+Add:
+
+Export PDF Report
+
+Export CSV
+
+Report must contain:
+
+* Shaft Dimensions
+* Shaft Material
+* Disc Data
+* Disc Positions
+* FEM Results
+* Critical Speeds
+* Natural Frequencies
+* Stability Analysis
+* Optimization Results
+
+==================================================
+12. BACKWARD COMPATIBILITY
+==========================
+
+Ensure all old examples continue working.
+
+If a project is opened with a single disc:
+
+Automatically migrate to the new format.
+
+==================================================
+13. CODE QUALITY
+================
+
+Refactor wherever necessary.
+
+Requirements:
+
+* Strict TypeScript
+* No duplicated logic
+* Reusable hooks
+* Reusable engineering functions
+* Responsive UI
+* Dark mode support
+* Proper comments
+
+==================================================
+14. DELIVERABLES
+================
+
+After implementation provide:
+
+1. Files modified
+
+2. New files created
+
+3. Engineering formulas used
+
+4. Optimization methodology
+
+5. FEM methodology
+
+6. Validation examples
+
+7. Performance improvements
+
+8. Future enhancement suggestions
+
+Generate production-ready code and apply all changes directly throughout the project.

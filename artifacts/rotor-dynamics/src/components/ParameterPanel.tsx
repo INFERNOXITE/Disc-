@@ -312,7 +312,7 @@ export function ParameterPanel({ shaft, discs, onShaftChange, onDiscsChange }: P
 
                 <button
                   onClick={addDisc}
-                  disabled={discs.length >= 5}
+                  disabled={discs.length >= 10}
                   className="flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg text-[11px] font-medium border border-dashed transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     borderColor: "rgba(248,168,33,0.35)",
