@@ -1,0 +1,341 @@
+==================================================
+17. ADVANCED STABILITY INDEX ENGINE
+===================================
+
+The current stability index is too simplistic.
+
+Replace it with a comprehensive Rotor Dynamic Stability Index (RDSI).
+
+The RDSI must consider:
+
+1. Number of Discs
+
+2. Disc Mass Distribution
+
+3. Disc Diameters
+
+4. Disc Thicknesses
+
+5. Disc Polar Inertia
+
+6. Shaft Length
+
+7. Shaft Diameter
+
+8. Shaft Slenderness Ratio
+
+9. Shaft Material
+
+10. Shaft Stiffness
+
+11. Shaft Mass
+
+12. Natural Frequencies
+
+13. Critical Speeds
+
+14. Operating Speed Range
+
+15. Mode Shape Separation
+
+16. Bearing Locations
+
+17. Maximum Deflection
+
+18. Gyroscopic Effects
+
+==================================================
+STABILITY SCORE
+===============
+
+Generate a score:
+
+0 to 100
+
+Interpretation:
+
+0–20 = Highly Unstable
+
+20–40 = Unstable
+
+40–60 = Moderate Stability
+
+60–80 = Stable
+
+80–100 = Highly Stable
+
+Display:
+
+Numerical Value
+
+Color Indicator
+
+Engineering Explanation
+
+==================================================
+STABILITY FORMULATION
+=====================
+
+Use weighted metrics:
+
+Stability Index =
+0.25 × Critical Speed Margin +
+0.20 × Modal Separation +
+0.15 × Shaft Stiffness Factor +
+0.15 × Deflection Factor +
+0.10 × Disc Distribution Factor +
+0.10 × Mass Balance Factor +
+0.05 × Operating Margin
+
+Normalize all parameters.
+
+Generate a final stability score.
+
+==================================================
+18. NEXT-GENERATION OPTIMIZATION ENGINE
+=======================================
+
+Create:
+
+advancedRotorOptimizer.ts
+
+This becomes the central optimization module.
+
+==================================================
+OPTIMIZATION INPUTS
+===================
+
+Inputs:
+
+* Shaft Length
+* Shaft Diameter
+* Shaft Material
+* Number of Discs
+* Disc Diameter
+* Disc Thickness
+* Disc Mass
+* Disc Material
+* Bearing Positions
+* Operating RPM
+
+==================================================
+DESIGN VARIABLES
+================
+
+Optimizer can modify:
+
+Disc Positions
+
+Bearing Positions (Optional)
+
+Disc Spacing
+
+Mass Distribution
+
+==================================================
+OPTIMIZATION OBJECTIVES
+=======================
+
+Simultaneously maximize:
+
+1. Stability Index
+
+2. First Critical Speed
+
+3. Modal Separation
+
+4. Operating Safety Margin
+
+5. Shaft Efficiency
+
+Simultaneously minimize:
+
+1. Deflection
+
+2. Dynamic Stress
+
+3. Vibration Amplitude
+
+4. Resonance Risk
+
+5. Mass Imbalance
+
+==================================================
+DISC-AWARE OPTIMIZATION
+=======================
+
+The optimizer must behave differently depending on the number of discs.
+
+For 1 Disc:
+
+Optimize a single position.
+
+For 2 Discs:
+
+Optimize spacing and symmetry.
+
+For 3–5 Discs:
+
+Optimize modal energy distribution.
+
+For 6–10 Discs:
+
+Optimize dynamic balancing and gyroscopic stability.
+
+The algorithm should automatically adapt.
+
+==================================================
+DIMENSION-AWARE OPTIMIZATION
+============================
+
+The optimizer must account for:
+
+Large Diameter Discs
+
+Small Diameter Discs
+
+Heavy Discs
+
+Thin Discs
+
+Thick Discs
+
+Long Shafts
+
+Short Shafts
+
+Flexible Shafts
+
+Rigid Shafts
+
+Each configuration requires different optimization behaviour.
+
+==================================================
+SHAFT FEATURE ANALYSIS
+======================
+
+Compute:
+
+Slenderness Ratio
+
+L/D Ratio
+
+Mass Per Unit Length
+
+Area Moment of Inertia
+
+Torsional Stiffness
+
+Bending Stiffness
+
+Equivalent Shaft Stiffness
+
+Critical Speed Ratio
+
+Store these values and use them in optimization.
+
+==================================================
+SMART ENGINEERING RECOMMENDATIONS
+=================================
+
+Generate recommendations such as:
+
+"Disc 2 moved toward 0.63L to increase first critical speed by 18%."
+
+"Disc spacing increased to improve mode separation."
+
+"Large disc inertia caused instability at high RPM."
+
+"Shaft diameter should increase by 10% to improve stiffness."
+
+"Current design is limited by first bending mode."
+
+==================================================
+19. SHAFT DESIGN ADVISOR
+========================
+
+Create a new AI-assisted design advisor.
+
+Based on:
+
+* Shaft Dimensions
+* Disc Geometry
+* Disc Count
+* Material
+* FEM Results
+
+Suggest:
+
+Optimal Shaft Diameter
+
+Optimal Shaft Length
+
+Optimal Material
+
+Optimal Disc Arrangement
+
+Optimal Operating RPM
+
+Expected Stability Improvement
+
+==================================================
+20. RESEARCH-GRADE ANALYSIS
+===========================
+
+Add engineering outputs commonly found in journal papers.
+
+Generate:
+
+1. Campbell Diagram
+
+2. Frequency Response Function (FRF)
+
+3. Critical Speed Map
+
+4. Stability Map
+
+5. Deflection Envelope
+
+6. Shaft Stress Distribution
+
+7. Disc Influence Plot
+
+8. Optimization Convergence Plot
+
+9. Stability Index Trend
+
+10. Disc Position Sensitivity Plot
+
+==================================================
+21. DIGITAL TWIN MODE
+=====================
+
+Create a Digital Twin mode.
+
+When shaft dimensions, material, or discs are modified:
+
+Automatically:
+
+* Rebuild FEM model
+* Recompute eigenvalues
+* Recompute critical speeds
+* Recompute stability score
+* Update 3D model
+* Update optimization recommendations
+
+All updates should occur in near real-time.
+
+==================================================
+FINAL OBJECTIVE
+===============
+
+Transform this project from a simple rotor dynamics calculator into a professional rotor-dynamics design, optimization, visualization, and decision-support platform suitable for:
+
+* Final Year Engineering Projects
+* M.Tech Research
+* Journal Publications
+* Industrial Rotor Design
+* Turbine Rotor Analysis
+* Compressor Rotor Analysis
+* Multi-Disc Shaft Systems
+* AI-Assisted Rotor Design Optimization
