@@ -44,8 +44,8 @@ export const DISC_COLORS = [
 ] as const;
 
 // ── Defaults ──────────────────────────────────────────────────────────────────
-// These defaults reproduce the original 500 mm steel shaft behaviour
-// (Mode 1 critical speed ≈ 4 740 rpm at 250 mm disc position).
+// The initial disc placement is only a starting configuration. Recommended
+// locations are calculated by the FEM optimizer from the current parameters.
 
 export const DEFAULT_SHAFT: ShaftParams = {
   lengthMm: 500,
@@ -59,7 +59,7 @@ export const DEFAULT_DISCS: DiscConfig[] = [
   {
     id: 'd1',
     label: 'Disc 1',
-    positionFrac: 0.5,
+    positionFrac: 0.25,
     diameterMm: 300,
     thicknessMm: 60,
     massKg: 0,          // auto-computed from geometry
@@ -110,15 +110,21 @@ export function getStability(critRPM: number): StabilityInfo {
 }
 
 // ── Analysis text (fallback / offline) ───────────────────────────────────────
-export function buildAnalysis(femResult: FemResult, discs: DiscConfig[], shaft: ShaftParams): string {
+export function buildAnalysis(
+  femResult: FemResult,
+  discs: DiscConfig[],
+  shaft: ShaftParams,
+  optimalPositionMm = femResult.optimalPositionMm,
+  optimalCritRpm = femResult.optimalCritRpm,
+): string {
   const f1 = femResult.naturalFrequenciesHz[0] ?? 0;
   const cs = femResult.criticalSpeedsRpm[0] ?? 0;
   const si = getStability(cs);
-  const optMm = femResult.optimalPositionMm;
+  const optMm = optimalPositionMm;
   const disc0 = discs[0];
   const pos0Mm = disc0 ? disc0.positionFrac * shaft.lengthMm : 0;
   const dist = Math.abs(pos0Mm - optMm);
-  const delta = Math.round(cs - femResult.optimalCritRpm);
+  const delta = Math.round(cs - optimalCritRpm);
   const deltaStr = delta >= 0 ? `+${delta.toLocaleString()}` : delta.toLocaleString();
 
   const modeList = femResult.naturalFrequenciesHz

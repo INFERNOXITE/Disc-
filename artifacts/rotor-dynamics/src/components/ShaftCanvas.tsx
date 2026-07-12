@@ -7,6 +7,7 @@ interface ShaftCanvasProps {
   shaft: ShaftParams;
   discs: DiscConfig[];
   femResult: FemResult;
+  optimalPositions: number[];
   isDark: boolean;
 }
 
@@ -45,7 +46,7 @@ function dynAmp(rpm: number, critRpm: number): number {
   return Math.min(1 / Math.sqrt((1 - r * r) ** 2 + (2 * zeta * r) ** 2), 12);
 }
 
-export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProps) {
+export function ShaftCanvas({ shaft, discs, femResult, optimalPositions, isDark }: ShaftCanvasProps) {
   const canvasRef    = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const drawRef      = useRef<((amplitudeFactor: number) => void) | null>(null);
@@ -299,7 +300,7 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       });
 
       // Optimal marker
-      const optFrac = femResult.optimalPositionMm / shaft.lengthMm;
+      const optFrac = optimalPositions[0] ?? 0.5;
       const optX    = xL + optFrac * span;
       if (!discs.some(d => Math.abs((d.positionFrac - optFrac) * span) < 24)) {
         ctx.beginPath(); ctx.setLineDash([3, 3]);
@@ -410,7 +411,7 @@ export function ShaftCanvas({ shaft, discs, femResult, isDark }: ShaftCanvasProp
       }
     }
     setTooltip(null);
-  }, [shaft, discs, femResult]);
+  }, [shaft, discs, femResult, optimalPositions]);
 
   const handleMouseLeave = useCallback(() => setTooltip(null), []);
 

@@ -7,11 +7,13 @@ interface AIPanelProps {
   femResult: FemResult;
   shaft: ShaftParams;
   discs: DiscConfig[];
+  optimalPositions: number[];
+  optimalCritRpm: number;
 }
 
 type State = "idle" | "thinking" | "done" | "error";
 
-export function AIPanel({ femResult, shaft, discs }: AIPanelProps) {
+export function AIPanel({ femResult, shaft, discs, optimalPositions, optimalCritRpm }: AIPanelProps) {
   const [state, setState] = useState<State>("idle");
   const [text, setText] = useState("Move a disc or adjust parameters to trigger an engineering assessment.");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,8 +52,8 @@ export function AIPanel({ femResult, shaft, discs }: AIPanelProps) {
           discCount: discs.length,
           freqsHz: femResult.naturalFrequenciesHz,
           critSpeedsRpm: femResult.criticalSpeedsRpm,
-          optimalPositionMm: femResult.optimalPositionMm,
-          optimalCritRpm: femResult.optimalCritRpm,
+          optimalPositionMm: (optimalPositions[0] ?? 0.5) * shaft.lengthMm,
+          optimalCritRpm,
         }),
       });
       if (!res.ok) throw new Error("API error");
@@ -59,7 +61,7 @@ export function AIPanel({ femResult, shaft, discs }: AIPanelProps) {
       setText(data.analysis);
       setState("done");
     } catch {
-      setText(buildAnalysis(femResult, discs, shaft));
+      setText(buildAnalysis(femResult, discs, shaft, (optimalPositions[0] ?? 0.5) * shaft.lengthMm, optimalCritRpm));
       setState("done");
     }
   }

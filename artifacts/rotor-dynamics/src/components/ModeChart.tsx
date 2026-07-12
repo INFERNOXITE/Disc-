@@ -15,6 +15,7 @@ interface ModeChartProps {
   shaft: ShaftParams;
   discs: DiscConfig[];
   femResult: FemResult;
+  optimalPositions: number[];
   isDark: boolean;
 }
 
@@ -205,11 +206,12 @@ function CampbellDiagram({ femResult, isDark }: { femResult: FemResult; isDark: 
 
 // ── Main chart ────────────────────────────────────────────────────────────────
 
-export function ModeChart({ tab, shaft, discs, femResult, isDark }: ModeChartProps) {
+export function ModeChart({ tab, shaft, discs, femResult, optimalPositions, isDark }: ModeChartProps) {
   const textColor = tc(isDark);
   const gridColor = gc(isDark);
 
   const disc0PosMm = discs.length > 0 ? discs[0]!.positionFrac * shaft.lengthMm : shaft.lengthMm / 2;
+  const disc0OptMm = (optimalPositions[0] ?? 0.5) * shaft.lengthMm;
 
   const lineData = useMemo(() => {
     return femResult.sweep.map(pt => {
@@ -225,8 +227,8 @@ export function ModeChart({ tab, shaft, discs, femResult, isDark }: ModeChartPro
 
   const radarData = useMemo(() => {
     const optPt = femResult.sweep.reduce((best, pt) =>
-      Math.abs(pt.positionMm - femResult.optimalPositionMm) <
-      Math.abs(best.positionMm - femResult.optimalPositionMm) ? pt : best,
+      Math.abs(pt.positionMm - disc0OptMm) <
+      Math.abs(best.positionMm - disc0OptMm) ? pt : best,
       femResult.sweep[0] ?? { positionMm: 0, frequencies: [], critSpeeds: [] }
     );
     return MODES.slice(0, Math.max(nModes, 1)).map((m, i) => ({
@@ -234,7 +236,7 @@ export function ModeChart({ tab, shaft, discs, femResult, isDark }: ModeChartPro
       current: femResult.naturalFrequenciesHz[i] ?? 0,
       optimal: optPt.frequencies[i] ?? 0,
     }));
-  }, [femResult, nModes]);
+  }, [disc0OptMm, femResult, nModes]);
 
   if (tab === "campbell") {
     return <CampbellDiagram femResult={femResult} isDark={isDark} />;
@@ -293,9 +295,9 @@ export function ModeChart({ tab, shaft, discs, femResult, isDark }: ModeChartPro
           label={{ value: `${disc0PosMm.toFixed(0)}`, position: "top", fill: isDark ? "#888" : "#999", fontSize: 9 }}
         />
         <ReferenceLine
-          x={femResult.optimalPositionMm}
+          x={disc0OptMm}
           stroke="#1D9E75" strokeWidth={1.5} strokeDasharray="5 3"
-          label={{ value: `opt ${femResult.optimalPositionMm.toFixed(0)}`, position: "top", fill: "#1D9E75", fontSize: 9 }}
+          label={{ value: `opt ${disc0OptMm.toFixed(0)}`, position: "top", fill: "#1D9E75", fontSize: 9 }}
         />
 
         {MODES.slice(0, nModes).map((m, i) => (

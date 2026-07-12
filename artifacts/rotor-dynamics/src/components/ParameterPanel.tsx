@@ -4,6 +4,7 @@ import { ChevronDown, Plus, Trash2, Settings, Edit3, Check, X } from "lucide-rea
 import { DISC_COLORS, MATERIALS } from "@/lib/rotorPhysics";
 import type { ShaftParams, DiscConfig } from "@/lib/rotorPhysics";
 import { discMassKg } from "@/lib/rotorPhysics";
+import { optimizeShaft } from "@/lib/shaftOptimization";
 
 interface Props {
   shaft: ShaftParams;
@@ -171,6 +172,13 @@ export function ParameterPanel({ shaft, discs, onShaftChange, onDiscsChange }: P
   const [matIdx, setMatIdx] = useState(0);
 
   const setShaft = (patch: Partial<ShaftParams>) => onShaftChange({ ...shaft, ...patch });
+  const applyOptimalPositions = (nextDiscs: DiscConfig[]) => {
+    const optimum = optimizeShaft(shaft, nextDiscs);
+    onDiscsChange(nextDiscs.map((disc, i) => ({
+      ...disc,
+      positionFrac: optimum.positions[i] ?? disc.positionFrac,
+    })));
+  };
 
   const addDisc = () => {
     const newIdx = discs.length;
@@ -184,11 +192,14 @@ export function ParameterPanel({ shaft, discs, onShaftChange, onDiscsChange }: P
       materialRho_kgm3: 7850,
       color: DISC_COLORS[newIdx % DISC_COLORS.length],
     };
-    onDiscsChange([...discs, newDisc]);
+    const nextDiscs = [...discs, newDisc];
+    // A new disc changes the dynamic system. Re-run the multi-disc FEM search
+    // and place every disc at the best position for this new arrangement.
+    applyOptimalPositions(nextDiscs);
   };
 
   const removeDisc = (id: string) => {
-    onDiscsChange(discs.filter(d => d.id !== id));
+    applyOptimalPositions(discs.filter(d => d.id !== id));
   };
 
   const updateDisc = (id: string, updated: DiscConfig) => {
@@ -320,7 +331,7 @@ export function ParameterPanel({ shaft, discs, onShaftChange, onDiscsChange }: P
                   }}
                 >
                   <Plus size={12} />
-                  Add Disc
+                  Add Disc & Optimize Positions
                 </button>
               </Section>
 

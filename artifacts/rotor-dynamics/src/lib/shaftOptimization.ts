@@ -16,6 +16,7 @@
 
 import type { ShaftParams, DiscConfig } from './femSolver';
 import { computeFemFast } from './femSolver';
+import { computeRdsi } from './rdsi';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -32,6 +33,8 @@ export interface ShaftOptResult {
   naturalFrequenciesHz:  number[];   // all modes at optimal
   criticalSpeedsRpm:     number[];   // all critical speeds at optimal
   modalSepPct:           number;     // (CS₂ − CS₁) / CS₁ × 100
+  stabilityScore:        number;     // RDSI score at the recommended layout
+  stabilityLabel:        string;     // RDSI label at the recommended layout
   iterationsRun:         number;
   recommendation:        string;
 }
@@ -46,7 +49,7 @@ function score(
   fracs: number[],
   w: OptimizationWeights,
   refRpm: number,
-): { s: number; hz: number[]; rpm: number[] } {
+): { s: number; rank: number; hz: number[]; rpm: number[]; stabilityScore: number; stabilityLabel: string } {
   const discs = templates.map((d, i) => ({ ...d, positionFrac: fracs[i] ?? d.positionFrac }));
   const { naturalFrequenciesHz: hz, criticalSpeedsRpm: rpm } = computeFemFast(shaft, discs);
 
@@ -61,7 +64,12 @@ function score(
   const stabNorm = cs1 > 4500 ? 1.0 : cs1 > 3500 ? 0.75 : cs1 > 2500 ? 0.5 : 0.25;
 
   const s = w.critSpeed * csNorm + w.modalSep * msiNorm + w.stability * stabNorm;
-  return { s, hz, rpm };
+  const rdsi = computeRdsi(shaft, discs, { naturalFrequenciesHz: hz, criticalSpeedsRpm: rpm });
+
+  // Stable layouts (RDSI >= 60) always rank above Moderate/Unstable layouts.
+  // The FEM objective then selects the best configuration within the stable set.
+  const rank = rdsi.score >= 60 ? 100 + s : rdsi.score / 100;
+  return { s, rank, hz, rpm, stabilityScore: rdsi.score, stabilityLabel: rdsi.label };
 }
 
 // ── Seed positions ────────────────────────────────────────────────────────────
@@ -75,20 +83,20 @@ function seedFracs(n: number): number[] {
 function grid1D(
   shaft: ShaftParams, tpl: DiscConfig[], w: OptimizationWeights, ref: number
 ): { best: number[]; s: number; hz: number[]; rpm: number[]; iters: number } {
-  let best = [0.5], bestS = -Infinity, hz: number[] = [], rpm: number[] = [];
+  let best = seedFracs(1), bestRank = -Infinity, hz: number[] = [], rpm: number[] = [];
   const G = 60;
   for (let i = 1; i < G; i++) {
     const frac = i / G;
     const r = score(shaft, tpl, [frac], w, ref);
-    if (r.s > bestS) { bestS = r.s; best = [frac]; hz = r.hz; rpm = r.rpm; }
+    if (r.rank > bestRank) { bestRank = r.rank; best = [frac]; hz = r.hz; rpm = r.rpm; }
   }
-  return { best, s: bestS, hz, rpm, iters: G - 1 };
+  return { best, s: score(shaft, tpl, best, w, ref).s, hz, rpm, iters: G - 1 };
 }
 
 function grid2D(
   shaft: ShaftParams, tpl: DiscConfig[], w: OptimizationWeights, ref: number
 ): { best: number[]; s: number; hz: number[]; rpm: number[]; iters: number } {
-  let best = seedFracs(2), bestS = -Infinity, hz: number[] = [], rpm: number[] = [];
+  let best = seedFracs(2), bestRank = -Infinity, hz: number[] = [], rpm: number[] = [];
   let iters = 0;
   const G = 24;
   for (let i = 1; i < G - 1; i++) {
@@ -96,16 +104,16 @@ function grid2D(
       const fracs = [i / G, j / G];
       const r = score(shaft, tpl, fracs, w, ref);
       iters++;
-      if (r.s > bestS) { bestS = r.s; best = fracs; hz = r.hz; rpm = r.rpm; }
+      if (r.rank > bestRank) { bestRank = r.rank; best = fracs; hz = r.hz; rpm = r.rpm; }
     }
   }
-  return { best, s: bestS, hz, rpm, iters };
+  return { best, s: score(shaft, tpl, best, w, ref).s, hz, rpm, iters };
 }
 
 function grid3D(
   shaft: ShaftParams, tpl: DiscConfig[], w: OptimizationWeights, ref: number
 ): { best: number[]; s: number; hz: number[]; rpm: number[]; iters: number } {
-  let best = seedFracs(3), bestS = -Infinity, hz: number[] = [], rpm: number[] = [];
+  let best = seedFracs(3), bestRank = -Infinity, hz: number[] = [], rpm: number[] = [];
   let iters = 0;
   const G = 16;
   for (let i = 1; i < G - 4; i++) {
@@ -114,11 +122,11 @@ function grid3D(
         const fracs = [i / G, j / G, k / G];
         const r = score(shaft, tpl, fracs, w, ref);
         iters++;
-        if (r.s > bestS) { bestS = r.s; best = fracs; hz = r.hz; rpm = r.rpm; }
+        if (r.rank > bestRank) { bestRank = r.rank; best = fracs; hz = r.hz; rpm = r.rpm; }
       }
     }
   }
-  return { best, s: bestS, hz, rpm, iters };
+  return { best, s: score(shaft, tpl, best, w, ref).s, hz, rpm, iters };
 }
 
 function coordDescent(
@@ -126,7 +134,7 @@ function coordDescent(
 ): { best: number[]; s: number; hz: number[]; rpm: number[]; iters: number } {
   const N = tpl.length;
   let cur = seedFracs(N);
-  let bestS = -Infinity, hz: number[] = [], rpm: number[] = [];
+  let bestRank = -Infinity, hz: number[] = [], rpm: number[] = [];
   let iters = 0;
   const PASSES = 6, STEPS = 25;
 
@@ -135,7 +143,7 @@ function coordDescent(
       const lo = di > 0     ? cur[di - 1]! + 0.04 : 0.03;
       const hi = di < N - 1 ? cur[di + 1]! - 0.04 : 0.97;
       if (lo >= hi) continue;
-      let localBest = cur[di]!, localS = -Infinity;
+      let localBest = cur[di]!, localRank = -Infinity;
 
       for (let s = 0; s <= STEPS; s++) {
         const frac = lo + (s / STEPS) * (hi - lo);
@@ -143,18 +151,21 @@ function coordDescent(
         test[di] = frac;
         const r = score(shaft, tpl, test, w, ref);
         iters++;
-        if (r.s > localS) {
-          localS = r.s;
+        if (r.rank > localRank) {
+          localRank = r.rank;
           localBest = frac;
           hz = r.hz;
           rpm = r.rpm;
         }
       }
       cur[di] = localBest;
-      if (localS > bestS) bestS = localS;
+      if (localRank > bestRank) bestRank = localRank;
     }
   }
-  return { best: cur, s: bestS, hz, rpm, iters };
+  // Evaluate the final complete arrangement. The previous local sweep may
+  // belong to an earlier coordinate and is not necessarily the final design.
+  const final = score(shaft, tpl, cur, w, ref);
+  return { best: cur, s: final.s, hz: final.hz, rpm: final.rpm, iters: iters + 1 };
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
@@ -170,7 +181,7 @@ export function optimizeShaft(
     return {
       positions: [], score: 0, criticalSpeedRpm: 0,
       naturalFrequenciesHz: [], criticalSpeedsRpm: [],
-      modalSepPct: 0, iterationsRun: 0,
+      modalSepPct: 0, stabilityScore: 0, stabilityLabel: 'Highly Unstable', iterationsRun: 0,
       recommendation: 'Add at least one disc to optimize.',
     };
   }
@@ -190,20 +201,23 @@ export function optimizeShaft(
   else if (N === 3) result = grid3D(shaft, templateDiscs, w, refRpm);
   else              result = coordDescent(shaft, templateDiscs, w, refRpm);
 
-  const cs1 = result.rpm[0] ?? 0;
-  const cs2 = result.rpm[1] ?? 0;
+  const final = score(shaft, templateDiscs, result.best, w, refRpm);
+  const cs1 = final.rpm[0] ?? 0;
+  const cs2 = final.rpm[1] ?? 0;
   const msiPct = cs1 > 0 ? ((cs2 - cs1) / cs1) * 100 : 0;
-  const scorePct = Math.min(result.s, 1);
+  const scorePct = Math.min(final.s, 1);
 
   return {
     positions:            result.best,
     score:                scorePct,
     criticalSpeedRpm:     cs1,
-    naturalFrequenciesHz: result.hz,
-    criticalSpeedsRpm:    result.rpm,
+    naturalFrequenciesHz: final.hz,
+    criticalSpeedsRpm:    final.rpm,
     modalSepPct:          msiPct,
+    stabilityScore:       final.stabilityScore,
+    stabilityLabel:       final.stabilityLabel,
     iterationsRun:        result.iters,
-    recommendation:       buildNote(shaft, result.best, cs1, msiPct, N),
+    recommendation:       buildNote(shaft, result.best, cs1, msiPct, N, final.stabilityScore, final.stabilityLabel),
   };
 }
 
@@ -215,6 +229,8 @@ function buildNote(
   cs1: number,
   msiPct: number,
   nDiscs: number,
+  stabilityScore: number,
+  stabilityLabel: string,
 ): string {
   const posDesc = positions
     .map((f, i) => `Disc ${i + 1} → ${(f * shaft.lengthMm).toFixed(0)} mm`)
@@ -231,6 +247,7 @@ function buildNote(
   const safeRpm = Math.round(cs1 * 0.80);
   return (
     `${nDiscs}-disc optimum: ${posDesc}. ` +
+    `RDSI: ${stabilityScore}/100 (${stabilityLabel}). ` +
     `Mode 1 CS: ${Math.round(cs1).toLocaleString()} rpm. ` +
     `Stability: ${margin}. ` +
     `Modal separation: ${msiPct.toFixed(0)}% (${sep}). ` +

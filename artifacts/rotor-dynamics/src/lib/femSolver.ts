@@ -380,7 +380,9 @@ export function computeFemResult(shaft: ShaftParams, discs: DiscConfig[]): FemRe
   // Multiplying by CS penalises bearing-adjacent positions (where disc barely
   // participates in Mode 1) and rewards the mid-shaft region where the disc is
   // structurally balanced — giving the optimal near the shaft centre.
-  let optPos = L_mm / 2, optScore = -Infinity, optCrit = 0;
+  // Start from the first evaluated candidate, never from a presumed centre
+  // position.  The loop below selects the best evaluated location.
+  let optPos = sweep[0]?.positionMm ?? 0, optScore = -Infinity, optCrit = 0;
   for (const pt of sweep) {
     const frac   = pt.positionMm / L_mm;
     const weight = Math.sin(Math.PI * frac) ** 2;

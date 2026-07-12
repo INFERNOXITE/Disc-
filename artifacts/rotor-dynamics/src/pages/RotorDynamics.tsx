@@ -62,7 +62,7 @@ function exportCSV(
   femResult: ReturnType<typeof computeFemResult>,
   efficiency: number,
   rdsi: RdsiResult,
-  optResult: ShaftOptResult | null,
+  optResult: ShaftOptResult,
 ) {
   const rows: (string | number)[][] = [
     ["Rotor Dynamics FEM Report", new Date().toISOString()],
@@ -107,18 +107,16 @@ function exportCSV(
     ["Safe Operating RPM", rdsi.safeOperatingRpm],
     [],
     ["ANALYSIS"],
-    ["Optimal Position (mm)", femResult.optimalPositionMm.toFixed(0)],
-    ["Optimal CS (rpm)", femResult.optimalCritRpm.toFixed(0)],
+    ["Calculated Optimal Positions (mm)", optResult.positions.map(p => (p * shaft.lengthMm).toFixed(0)).join(", ")],
+    ["Calculated Optimal CS (rpm)", optResult.criticalSpeedRpm.toFixed(0)],
     ["Placement Efficiency (%)", (efficiency * 100).toFixed(1)],
-    ...(optResult ? [
-      [],
-      ["OPTIMIZATION RESULTS"],
-      ["Score", (optResult.score * 100).toFixed(0)],
-      ["Optimized CS₁ (rpm)", optResult.criticalSpeedRpm.toFixed(0)],
-      ["Modal Sep (%)", optResult.modalSepPct.toFixed(1)],
-      ["Iterations", optResult.iterationsRun],
-      ["Recommendation", optResult.recommendation],
-    ] : []),
+    [],
+    ["OPTIMIZATION RESULTS"],
+    ["Score", (optResult.score * 100).toFixed(0)],
+    ["Optimized CS₁ (rpm)", optResult.criticalSpeedRpm.toFixed(0)],
+    ["Modal Sep (%)", optResult.modalSepPct.toFixed(1)],
+    ["Iterations", optResult.iterationsRun],
+    ["Recommendation", optResult.recommendation],
   ];
   const csv  = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -348,11 +346,11 @@ function ShaftAdvisorCard({ shaft, discs, rdsi, femResult }: {
 
 // ── Optimization Engine Panel ─────────────────────────────────────────────────
 function OptimizationPanel({
-  shaft, discs, optResult, isOptimizing, onRun, onApply,
+  shaft, discs, optResult, onApply,
 }: {
   shaft: ShaftParams; discs: DiscConfig[];
-  optResult: ShaftOptResult | null; isOptimizing: boolean;
-  onRun: () => void; onApply: () => void;
+  optResult: ShaftOptResult;
+  onApply: () => void;
 }) {
   const [open, setOpen] = useState(true);
   const nDiscs = discs.length;
@@ -369,7 +367,7 @@ function OptimizationPanel({
           <span className="text-[12px] font-semibold text-foreground">Optimization Engine</span>
           <span className="text-[10px] text-muted-foreground">— FEM grid/coordinate-descent</span>
         </div>
-        {optResult && !isOptimizing && (
+        {(
           <span className="text-[10px] font-semibold px-2 py-0.5 rounded"
             style={{ background: "rgba(167,139,250,0.12)", color: "#7C3AED" }}>
             Score {(optResult.score * 100).toFixed(0)}/100
@@ -384,25 +382,13 @@ function OptimizationPanel({
             transition={{ duration: 0.2 }} className="overflow-hidden"
           >
             <div className="px-4 pb-4 flex flex-col gap-3 border-t border-border">
-              <div className="flex items-center gap-3 pt-3">
-                <button
-                  onClick={onRun} disabled={isOptimizing}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-[12px] font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed active:scale-95"
-                  style={{ background: "rgba(167,139,250,0.12)", border: "1px solid rgba(167,139,250,0.4)", color: "#7C3AED" }}
-                >
-                  {isOptimizing ? (
-                    <><svg className="animate-spin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>Searching…</>
-                  ) : (
-                    <><Cpu size={13} />Run Full FEM Optimization</>
-                  )}
-                </button>
-                <span className="text-[10px] text-muted-foreground">
-                  {nDiscs === 1 ? "60-pt grid" : nDiscs === 2 ? "2-D grid" : nDiscs === 3 ? "3-D grid" : `Coord-descent (${nDiscs} discs)`}
-                </span>
+              <div className="flex items-center gap-2 pt-3 text-[10px] text-muted-foreground">
+                <Cpu size={12} style={{ color: "#7C3AED" }} />
+                Recalculated from the current shaft and disc parameters using {nDiscs === 1 ? "a 60-point FEM grid" : nDiscs === 2 ? "a 2-D FEM grid" : nDiscs === 3 ? "a 3-D FEM grid" : `FEM coordinate descent (${nDiscs} discs)`}.
               </div>
 
               <AnimatePresence>
-                {optResult && !isOptimizing && (
+                {(
                   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }}
                     className="flex flex-col gap-3"
@@ -433,10 +419,11 @@ function OptimizationPanel({
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                       {[
                         { label: "CS₁",   value: `${Math.round(optResult.criticalSpeedRpm).toLocaleString()} rpm`, color: "#1D9E75" },
                         { label: "MSI",   value: `${optResult.modalSepPct.toFixed(0)}%`,                           color: "#378ADD" },
+                        { label: "RDSI",  value: `${optResult.stabilityScore} ${optResult.stabilityLabel}`,         color: optResult.stabilityScore >= 60 ? "#1D9E75" : "#D85A30" },
                         { label: "Iters", value: optResult.iterationsRun.toLocaleString(),                         color: "#A78BFA" },
                       ].map(m => (
                         <div key={m.label} className="rounded-lg p-2 text-center bg-muted">
@@ -476,10 +463,6 @@ export default function RotorDynamics() {
     () => document.documentElement.classList.contains("dark")
   );
 
-  // Optimization
-  const [shaftOptResult, setShaftOptResult] = useState<ShaftOptResult | null>(null);
-  const [isOptimizing,   setIsOptimizing]   = useState(false);
-
   // Operating RPM for RDSI (default = 75% of CS1)
   const [operatingRpm, setOperatingRpm] = useState<number | null>(null);
 
@@ -491,11 +474,16 @@ export default function RotorDynamics() {
     else document.documentElement.classList.remove("dark");
   }, [darkMode]);
 
-  // Clear opt result + reset operatingRpm when config changes
-  useEffect(() => { setShaftOptResult(null); }, [shaft, discs]);
-
   // ── FEM (memoised) ─────────────────────────────────────────────────────────
   const femResult = useMemo(() => computeFemResult(shaft, discs), [shaft, discs]);
+
+  // The full FEM search is the sole source of recommended positions.  It is
+  // recalculated from the current shaft geometry/material and every disc's
+  // geometry/mass, rather than starting from a fixed "optimal" location.
+  const calculatedOptResult = useMemo(
+    () => optimizeShaft(shaft, discs),
+    [shaft, discs],
+  );
 
   const f1  = femResult.naturalFrequenciesHz[0] ?? 0;
   const f2  = femResult.naturalFrequenciesHz[1] ?? 0;
@@ -505,8 +493,9 @@ export default function RotorDynamics() {
   const nModes   = femResult.naturalFrequenciesHz.length;
   const maxF     = Math.max(...femResult.naturalFrequenciesHz, 1);
   const msi      = nModes >= 2 && cs > 0 ? ((cs2 - cs) / cs) * 100 : null;
-  const dist     = Math.abs((discs[0]?.positionFrac ?? 0.5) * shaft.lengthMm - femResult.optimalPositionMm);
-  const deltaRPM = Math.round(cs - femResult.optimalCritRpm);
+  const disc1OptMm = (calculatedOptResult.positions[0] ?? 0.5) * shaft.lengthMm;
+  const dist     = Math.abs((discs[0]?.positionFrac ?? 0.5) * shaft.lengthMm - disc1OptMm);
+  const deltaRPM = Math.round(cs - calculatedOptResult.criticalSpeedRpm);
   const efficiency = useMemo(() => placementEfficiency(discs), [discs]);
 
   // Effective operating RPM for RDSI
@@ -526,21 +515,12 @@ export default function RotorDynamics() {
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleReset = () => {
     setShaft(DEFAULT_SHAFT); setDiscs(DEFAULT_DISCS);
-    setShaftOptResult(null); setOperatingRpm(null);
+    setOperatingRpm(null);
   };
 
-  const handleRunOptimization = useCallback(async () => {
-    setIsOptimizing(true);
-    await new Promise(r => setTimeout(r, 60));
-    setShaftOptResult(optimizeShaft(shaft, discs));
-    setIsOptimizing(false);
-  }, [shaft, discs]);
-
   const handleApplyOptimization = useCallback(() => {
-    if (!shaftOptResult) return;
-    setDiscs(prev => prev.map((d, i) => ({ ...d, positionFrac: shaftOptResult.positions[i] ?? d.positionFrac })));
-    setShaftOptResult(null);
-  }, [shaftOptResult]);
+    setDiscs(prev => prev.map((d, i) => ({ ...d, positionFrac: calculatedOptResult.positions[i] ?? d.positionFrac })));
+  }, [calculatedOptResult]);
 
   const tabs: { id: TabType; label: string }[] = [
     { id: "freq",     label: "Frequency"      },
@@ -597,8 +577,8 @@ export default function RotorDynamics() {
 
           <OptimizationPanel
             shaft={shaft} discs={discs}
-            optResult={shaftOptResult} isOptimizing={isOptimizing}
-            onRun={handleRunOptimization} onApply={handleApplyOptimization}
+            optResult={calculatedOptResult}
+            onApply={handleApplyOptimization}
           />
 
           <ShaftAdvisorCard shaft={shaft} discs={discs} rdsi={rdsi} femResult={femResult} />
@@ -607,7 +587,7 @@ export default function RotorDynamics() {
           <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">Disc Positions</div>
-              <div className="text-[10px] text-muted-foreground">Disc 1 optimal: {femResult.optimalPositionMm.toFixed(0)} mm</div>
+              <div className="text-[10px] text-muted-foreground">Calculated from current parameters</div>
             </div>
             <div className="flex flex-col gap-4">
               {discs.map((disc, di) => {
@@ -626,9 +606,9 @@ export default function RotorDynamics() {
                       </div>
                     </div>
                     <div className="relative py-1">
-                      {di === 0 && (
+                      {calculatedOptResult.positions[di] != null && (
                         <div className="absolute top-0 bottom-0 w-0.5 rounded-full pointer-events-none z-10"
-                          style={{ left: `${(femResult.optimalPositionMm / shaft.lengthMm) * 100}%`, background: "#1D9E75", transform: "translateX(-50%)" }}>
+                          style={{ left: `${calculatedOptResult.positions[di] * 100}%`, background: "#1D9E75", transform: "translateX(-50%)" }}>
                           <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] font-semibold whitespace-nowrap" style={{ color: "#1D9E75" }}>▲ opt</span>
                         </div>
                       )}
@@ -644,7 +624,7 @@ export default function RotorDynamics() {
                     </div>
                     <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
                       <span>0 mm</span>
-                      {di === 0 && <span className="font-medium" style={{ color: "#1D9E75" }}>▲ {femResult.optimalPositionMm.toFixed(0)} mm</span>}
+                      {calculatedOptResult.positions[di] != null && <span className="font-medium" style={{ color: "#1D9E75" }}>▲ {(calculatedOptResult.positions[di] * shaft.lengthMm).toFixed(0)} mm</span>}
                       <span>{shaft.lengthMm} mm</span>
                     </div>
                   </div>
@@ -664,7 +644,7 @@ export default function RotorDynamics() {
               </div>
               <span className="text-[10px] text-muted-foreground font-mono">hover disc · animate · mode select</span>
             </div>
-            <ShaftCanvas shaft={shaft} discs={discs} femResult={femResult} isDark={effectiveDark} />
+            <ShaftCanvas shaft={shaft} discs={discs} femResult={femResult} optimalPositions={calculatedOptResult.positions} isDark={effectiveDark} />
           </div>
 
           {/* Chart panel */}
@@ -690,7 +670,7 @@ export default function RotorDynamics() {
                 <AnimatePresence mode="wait">
                   <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }} transition={{ duration: 0.15 }} style={{ height: "100%" }}>
-                    <ModeChart tab={tab} shaft={shaft} discs={discs} femResult={femResult} isDark={effectiveDark} />
+                    <ModeChart tab={tab} shaft={shaft} discs={discs} femResult={femResult} optimalPositions={calculatedOptResult.positions} isDark={effectiveDark} />
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -711,7 +691,7 @@ export default function RotorDynamics() {
             <div className="flex items-center gap-2">
               <span className="font-mono">Mode 1: {f1.toFixed(2)} Hz · {Math.round(cs).toLocaleString()} rpm</span>
               <button
-                onClick={() => exportCSV(shaft, discs, femResult, efficiency, rdsi, shaftOptResult)}
+                onClick={() => exportCSV(shaft, discs, femResult, efficiency, rdsi, calculatedOptResult)}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 title="Export CSV report"
               >
@@ -787,9 +767,9 @@ export default function RotorDynamics() {
               <Target size={12} style={{ color: "#1D9E75" }} /> Optimal Position
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[24px] font-bold tabular-nums leading-none" style={{ color: "#1D9E75" }}>{femResult.optimalPositionMm.toFixed(0)}</span>
+              <span className="text-[24px] font-bold tabular-nums leading-none" style={{ color: "#1D9E75" }}>{disc1OptMm.toFixed(0)}</span>
               <span className="text-[12px] text-muted-foreground">mm</span>
-              <span className="text-[11px] text-muted-foreground ml-1">{Math.round(femResult.optimalCritRpm).toLocaleString()} rpm</span>
+              <span className="text-[11px] text-muted-foreground ml-1">{Math.round(calculatedOptResult.criticalSpeedRpm).toLocaleString()} rpm</span>
             </div>
             <div className="mt-2">
               {dist < 5 ? (
@@ -843,7 +823,11 @@ export default function RotorDynamics() {
           {/* AI Panel */}
           <div className="bg-card border border-border rounded-xl p-4 shadow-sm"
             style={{ borderTopWidth: 2, borderTopColor: "#F8A821" }}>
-            <AIPanel femResult={femResult} shaft={shaft} discs={discs} />
+            <AIPanel
+              femResult={femResult} shaft={shaft} discs={discs}
+              optimalPositions={calculatedOptResult.positions}
+              optimalCritRpm={calculatedOptResult.criticalSpeedRpm}
+            />
           </div>
 
         </div>
